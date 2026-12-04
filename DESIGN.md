@@ -175,6 +175,21 @@ placeholders until then:
 
 The grating (Ø96 mm) only needs a flat face at least that wide.
 
+**Measured on the spare cap (4 Dec 2026, calipers):**
+
+| | mm |
+|---|---|
+| Outer diameter | 118.85 |
+| Inner diameter, bare metal (felt excluded) | 115.5 |
+| Inner diameter, jaws pressed into the felt | 115.0 |
+| Skirt wall thickness (excluding felt) | 1.5 |
+| Total cap height | 17.0 |
+| Inside depth (rim to the inside of the face) | 14.5 |
+| Face thickness (17.0 − 14.5) | 2.5 |
+
+The face is flat and unmarked. These are not yet applied to the
+`[dust_cap]` config values, which are still the placeholders.
+
 **Fixture.** `dustcap_cnc_fixture.stl` is a printed puck that fills the cap.
 It is 0.5 mm taller than the inside depth, so the face rests on the puck and
 the skirt rim hangs just clear of the spoilboard. The puck supports the face
