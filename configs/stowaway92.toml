@@ -1,0 +1,36 @@
+# Astro-Physics 92mm f/6.65 Stowaway (92F665)
+# Specs: https://www.astro-physics.com/92f665
+name = "stowaway92"
+
+[telescope]
+focal_length = 612.0   # mm
+aperture = 92.0        # mm clear aperture
+shield_od = 112.0      # mm dew shield outer diameter (measure yours with calipers!)
+
+[grating]
+bahtinov_factor = 180.0      # half-grating pitch = 612/180 = 3.40 mm (1.70 slot / 1.70 bar)
+quarter_pitch_ratio = 0.75   # quarter pitch 2.55 mm: brighter, longer X spikes
+duty = 0.5
+angle_deg = 18.0
+margin = 2.0
+main_divider = 2.6
+quarter_divider = 2.2
+min_slot_length = 4.0
+
+[plate]            # CNC aluminum plate held by three nylon standoffs
+plate_thickness_alu = 1.6    # 0.063" 6061
+plate_thickness_print = 2.4  # same plate printed as a test fit
+standoff_od = 8.0
+standoff_screw = 4.3
+standoff_travel = 1.5
+standoff_angles = [90.0, 210.0, 330.0]
+
+[onepiece]         # printed plate + collar with nylon thumbscrews
+collar_clearance = 0.5
+collar_wall = 3.0
+collar_height = 20.0
+thumbscrew_angles = [90.0, 210.0, 330.0]
+thumbscrew_z = 12.0
+
+[sim]
+pixel_um = 3.76

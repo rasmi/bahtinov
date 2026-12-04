@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><body style="margin:0;background:#fff">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {STLLoader} from 'https://unpkg.com/three@0.160.0/examples/jsm/loaders/STLLoader.js';
+const q=new URLSearchParams(location.search);
+const W=1400,H=1000;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+r.setSize(W,H); r.setClearColor(0xffffff); document.body.appendChild(r.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(30,W/H,1,5000);
+scene.add(new THREE.HemisphereLight(0xffffff,0x444455,1.1));
+const dl=new THREE.DirectionalLight(0xffffff,1.6); dl.position.set(150,-200,300); scene.add(dl);
+const dl2=new THREE.DirectionalLight(0xffffff,0.6); dl2.position.set(-200,150,-100); scene.add(dl2);
+new STLLoader().load(q.get('f'),g=>{
+  g.computeVertexNormals(); g.center();
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:parseInt(q.get('c')||'333333',16),metalness:+(q.get('m')||0.1),roughness:0.55,flatShading:false}));
+  scene.add(m);
+  const el=+q.get('el')*Math.PI/180, az=+q.get('az')*Math.PI/180, d=+(q.get('d')||330);
+  cam.position.set(d*Math.cos(el)*Math.cos(az), d*Math.cos(el)*Math.sin(az), d*Math.sin(el));
+  cam.up.set(0,0,1); cam.lookAt(0,0,0);
+  r.render(scene,cam); document.title='done';
+});
+</script></body></html>

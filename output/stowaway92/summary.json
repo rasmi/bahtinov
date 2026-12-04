@@ -1,0 +1,72 @@
+{
+  "name": "stowaway92",
+  "focal_length": 612.0,
+  "aperture": 92.0,
+  "shield_od": 112.0,
+  "bahtinov_factor": 180.0,
+  "quarter_pitch_ratio": 0.75,
+  "duty": 0.5,
+  "angle_deg": 18.0,
+  "margin": 2.0,
+  "main_divider": 2.6,
+  "quarter_divider": 2.2,
+  "min_slot_length": 4.0,
+  "plate_thickness_alu": 1.6,
+  "plate_thickness_print": 2.4,
+  "standoff_od": 8.0,
+  "standoff_screw": 4.3,
+  "standoff_travel": 1.5,
+  "standoff_angles": [
+    90.0,
+    210.0,
+    330.0
+  ],
+  "lobe_margin": 4.5,
+  "rim_width": 3.0,
+  "fillet": 4.0,
+  "collar_clearance": 0.5,
+  "collar_wall": 3.0,
+  "collar_height": 20.0,
+  "thumbscrew_angles": [
+    90.0,
+    210.0,
+    330.0
+  ],
+  "thumbscrew_hole": 4.5,
+  "thumbscrew_z": 12.0,
+  "nut_af": 7.0,
+  "nut_thickness": 3.2,
+  "boss_width": 12.0,
+  "boss_depth": 7.0,
+  "pixel_um": 3.76,
+  "pitch_half": 3.4,
+  "slot_half": 1.7,
+  "bar_half": 1.7,
+  "pitch_quarter": 2.55,
+  "slot_quarter": 1.275,
+  "bar_quarter": 1.275,
+  "r_pattern": 48.0,
+  "collar_id": 113.0,
+  "collar_od": 119.0,
+  "open_area": {
+    "half": 1599.5905651484754,
+    "upper": 776.9714375451775,
+    "lower": 776.971437545177,
+    "total": 3153.53344023883,
+    "fraction": 0.47439795178853605
+  },
+  "slot_counts": {
+    "half": 28,
+    "upper": 22,
+    "lower": 22
+  },
+  "plate_size_mm": [
+    119.82,
+    127.15
+  ],
+  "sensitivity": {
+    "simulated_um_per_100um": 7.456488641258558,
+    "predicted_um_per_100um": 7.657139898765851,
+    "cfz_um_half_width": 59.38540264650284
+  }
+}
