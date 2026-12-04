@@ -183,11 +183,15 @@ The grating (Ø96 mm) only needs a flat face at least that wide.
 | Inner diameter, bare metal (felt excluded) | 115.5 |
 | Inner diameter, jaws pressed into the felt | 115.0 |
 | Skirt wall thickness (excluding felt) | 1.5 |
+| Skirt wall plus unsquashed felt | 2.2 |
 | Total cap height | 17.0 |
 | Inside depth (rim to the inside of the face) | 14.5 |
 | Face thickness (17.0 − 14.5) | 2.5 |
 
-The face is flat and unmarked. These are not yet applied to the
+The face is flat and unmarked. The felt is about 0.5–0.7 mm thick, so the
+cap's free opening is about 114.1–114.5 mm. That is about 2 mm more than AP's
+listed 112 mm dew shield OD, so the shield itself should be measured before
+printing the cap. These are not yet applied to the
 `[dust_cap]` config values, which are still the placeholders.
 
 **Fixture.** `dustcap_cnc_fixture.stl` is a printed puck that fills the cap.
