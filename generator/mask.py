@@ -72,6 +72,7 @@ class Params:
     rib_interference: float = 0.15  # radial squeeze of each rib on the shield
     entry_chamfer: float = 2.0  # lead-in at the open end (also tapers the ribs)
     test_ring_height: float = 10.0
+    front_edge_radius: float = 1.5  # rounded outer front edge, like the AP cap
 
     # --- CNC from the existing dust cap ----------------------------------
     # MEASURE THESE on the actual cap. Placeholders until then.

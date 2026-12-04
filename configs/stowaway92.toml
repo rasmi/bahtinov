@@ -34,6 +34,7 @@ rib_radius = 1.2
 rib_interference = 0.15   # tune with fit_test_ring.stl: tighter = larger
 entry_chamfer = 1.0       # lead-in at the open end (2.0 suits ribs)
 test_ring_height = 10.0
+front_edge_radius = 1.5    # rounded outer front edge, like the AP cap
 
 [dust_cap]         # CNC the grating into the existing AP dust cap
 # Measured on the spare cap, 4 Dec 2026 (see DESIGN.md for all readings).

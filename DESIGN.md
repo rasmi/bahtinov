@@ -148,6 +148,9 @@ AP cap's roughly 114 mm.
 * Line the bore with a strip of 1 mm self-adhesive felt, about 9 mm wide and
   363 mm long (π × 115.5), butted end to end.
 * A 1 mm lead-in chamfer at the open end helps it start on.
+* The outer front edge is rounded (1.5 mm radius) like the AP cap. This only
+  removes material, so the size and height don't change. It sits on the bed
+  edge, so the first couple of layers step in slightly; that prints fine.
 * Print it front face down, as exported. It needs no supports.
 
 **Check the fit before printing the full cap.** Print `fit_test_ring.stl`,

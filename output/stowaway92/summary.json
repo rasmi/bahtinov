@@ -23,6 +23,7 @@
   "rib_interference": 0.15,
   "entry_chamfer": 1.0,
   "test_ring_height": 10.0,
+  "front_edge_radius": 1.5,
   "cap_measured": true,
   "cap_face_thickness": 2.5,
   "cap_inner_diameter": 114.0,

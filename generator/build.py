@@ -119,6 +119,12 @@ def _collar(p: M.Params, plate_inner_r: float | None, height: float) -> cq.Workp
 
 def printed_cap(p: M.Params) -> cq.Workplane:
     body = _collar(p, None, p.collar_height)
+    if p.front_edge_radius > 0:
+        # round the outer front edge, like the AP dust cap (removes material only)
+        solid = body.val()
+        edge = [e for e in solid.Edges() if e.geomType() == "CIRCLE"
+                and abs(e.Center().z) < 1e-6 and abs(e.radius() - p.collar_od / 2) < 1e-3]
+        body = cq.Workplane().add(solid.fillet(p.front_edge_radius, edge))
     return body.cut(grating_cutter(p, -1, p.plate_thickness_print + 2))
 
 
