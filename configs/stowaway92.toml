@@ -5,7 +5,10 @@ name = "stowaway92"
 [telescope]
 focal_length = 612.0   # mm
 aperture = 92.0        # mm clear aperture
-shield_od = 112.0      # mm dew shield outer diameter (measure yours with calipers!)
+# AP lists the dew shield tube as 112 mm OD, but caps grip the black end ring
+# at its front, which is larger. Estimated from the AP dust cap (felt to felt
+# about 114 mm); not measured directly. Only used by grip = "ribs".
+shield_od = 114.0
 
 [grating]
 bahtinov_factor = 180.0      # half-grating pitch = 612/180 = 3.40 mm (1.70 slot / 1.70 bar)
@@ -21,21 +24,25 @@ min_slot_length = 4.0
 plate_thickness_print = 2.4
 collar_wall = 2.6
 collar_height = 10.0   # depth the dew shield slides in; short for carrying
-bore_clearance = 0.4      # bore = shield_od + 0.8
+grip = "felt"              # "felt": copy of the AP dust cap; "ribs": no felt
+felt_bore_diameter = 115.5 # AP dust cap bare-metal ID (measured)
+felt_thickness = 1.0       # self-adhesive felt, uncompressed
+# ribs only:
+bore_clearance = 0.4       # bore = shield_od + 0.8
 rib_count = 12
 rib_radius = 1.2
 rib_interference = 0.15   # tune with fit_test_ring.stl: tighter = larger
-entry_chamfer = 2.0
+entry_chamfer = 1.0       # lead-in at the open end (2.0 suits ribs)
 test_ring_height = 10.0
 
 [dust_cap]         # CNC the grating into the existing AP dust cap
-# PLACEHOLDERS: measure the real cap and set cap_measured = true.
-cap_measured = false
-cap_face_thickness = 2.0
-cap_inner_diameter = 112.4
-cap_outer_diameter = 116.0
-cap_inner_depth = 20.0
-fixture_clearance = 0.25
+# Measured on the spare cap, 4 Dec 2026 (see DESIGN.md for all readings).
+cap_measured = true
+cap_face_thickness = 2.5     # 17.0 total height - 14.5 inside depth
+cap_inner_diameter = 114.0   # felt to felt, not squashed
+cap_outer_diameter = 118.85
+cap_inner_depth = 14.5
+fixture_clearance = 0.15     # puck = 113.7 mm, slides in against the felt
 fixture_lift = 0.5
 
 [sim]

@@ -1,11 +1,12 @@
 # bahtinov
 
 A parametric Bahtinov focus mask, tuned for the **Astro-Physics 92mm f/6.65
-Stowaway** (612 mm focal length, 112 mm dew shield). It is a **cap**: it slides
+Stowaway** (612 mm focal length). It is a **cap**: it slides
 onto the dew shield like a dust cap, with no screws. There are two builds:
 
-1. **3D-printed cap** (Prusa MK4S). Flexible ribs inside the collar grip the dew
-   shield. A quick test ring lets you tune the fit first.
+1. **3D-printed cap** (Prusa MK4S). Its felt-lined collar copies the inside of
+   the AP dust cap, so it fits the same way. A quick test ring lets you check
+   the fit first.
 2. **CNC'd dust cap** (Nomad 3). The grating is cut through the face of the
    existing aluminium AP dust cap, which already fits the shield. A printed
    fixture supports the face while it's machined.
@@ -36,7 +37,7 @@ outside:
 
 | File | Use |
 |---|---|
-| `fit_test_ring.stl` | **Print this first** (about 15 min). The same collar and ribs as the cap. Check the grip on the dew shield, then tune `rib_interference`. |
+| `fit_test_ring.stl` | **Print this first.** The same collar as the cap with only a narrow front flange. Add the felt, try it on the dew shield, and adjust `felt_bore_diameter` if needed. |
 | `cap_print.stl` | The printed mask cap. Print it as oriented, front face down, with no supports. |
 | `cap_print.step` | The same part, for editing in CAD. |
 | `dustcap_cnc.dxf` | **Nomad 3.** The grating to cut through the dust cap's face. True arcs, in mm, centred on the cap. Layers: `GRATING` (cut) and `REFERENCE` (setup only). |
@@ -45,16 +46,16 @@ outside:
 | `drawing.png` | Dimensioned front view. |
 | `summary.json` | Every parameter and derived number from the last build. |
 
-**The dust cap dimensions in the config are placeholders.** Measure the cap
-and update `[dust_cap]` in [`configs/stowaway92.toml`](configs/stowaway92.toml)
-before printing the fixture.
+The dust cap dimensions in the config were measured on the spare cap. See
+DESIGN.md for the full table.
 
 ## Key numbers
 
 * **Half grating:** 3.40 mm pitch (1.70 mm slot and 1.70 mm bar), Bahtinov factor 180.
 * **Quarter gratings:** 2.55 mm pitch (1.275 mm slot and bar), ±18°.
 * **Pattern:** 96 mm diameter over the 92 mm clear aperture, 47% open.
-* **Printed cap:** 112.8 mm bore with 12 grip ribs reaching in to 111.7 mm.
+* **Printed cap:** 115.5 mm bore lined with 1 mm self-adhesive felt, the same as the AP dust cap.
+* **CNC:** cut 2.7 mm deep through the dust cap's 2.5 mm face. The puck is 113.7 × 15.0 mm.
 * **Focus sensitivity:** the centre spike moves about 7.5 µm per 100 µm of
   defocus (simulated). The critical focus zone at f/6.65 is ±59 µm.
 
@@ -67,5 +68,5 @@ python generator/build.py configs/stowaway92.toml --sim    # + diffraction simul
 ```
 
 All dimensions live in [`configs/stowaway92.toml`](configs/stowaway92.toml).
-**Measure your dew shield's OD with calipers** and update `shield_od` before
-printing.
+The printed cap's fit comes from the dust cap's measured bore
+(`felt_bore_diameter`), not from AP's 112 mm tube diameter.

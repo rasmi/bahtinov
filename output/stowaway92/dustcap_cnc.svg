@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="120.000mm" height="120.000mm" viewBox="-60.000 -60.000 120.000 120.000">
+<svg xmlns="http://www.w3.org/2000/svg" width="122.850mm" height="122.850mm" viewBox="-61.425 -61.425 122.850 122.850">
   <g id="reference" fill="none" stroke="#999999" stroke-width="0.1" stroke-dasharray="1,1">
-    <circle cx="0" cy="0" r="58.000"/>
+    <circle cx="0" cy="0" r="59.425"/>
   </g>
   <g id="grating" fill="none" stroke="#d00000" stroke-width="0.1">
     <path d="M-11.0908,46.7011 L-11.6630,46.5615 L-12.2336,46.4149 L-12.8022,46.2613 L-13.3689,46.1007 L-13.9337,45.9331 L-14.4963,45.7587 L-15.0567,45.5774 L-15.6149,45.3892 L-16.1707,45.1941 L-16.5658,45.0500 L-1.3000,45.0500 L-1.3000,46.7500 L-10.8792,46.7500 Z"/>

@@ -14,10 +14,10 @@ design meets it.
 | Apertura goal | What they did | What we do |
 |---|---|---|
 | Size the pattern for the telescope | Bar sizes from data on many scopes, in four size bands (60–90 mm, 90–150 mm, …) | One scope, so the grating is computed from its 612 mm focal length (section 3). |
-| Keep hardware out of the grating | Moved the hardware slots onto the pattern angles. This cost them a "slightly less optimal clamping angle". | There is no hardware at all. The mask is a cap that fits one 112 mm dew shield, and the grating stops 2 mm outside the 92 mm clear aperture, so nothing but the grating is in the light path. |
+| Keep hardware out of the grating | Moved the hardware slots onto the pattern angles. This cost them a "slightly less optimal clamping angle". | There is no hardware at all. The mask is a cap that fits one dew shield, and the grating stops 2 mm outside the 92 mm clear aperture, so nothing but the grating is in the light path. |
 | Bright, high-contrast X spikes that reach "nearly as far as the central bar" | Not stated | The two quarter gratings get a finer pitch than the half grating. This makes the X spikes about 1.2 to 1.7 times brighter (section 3.2). |
 | Rigid, flat and well finished | Aluminium, black finish | The CNC version is cut into the face of the existing aluminium dust cap. The printed version is 2.4 mm thick, and its collar stiffens the rim. |
-| Doesn't mark the telescope | Nylon bolts and standoffs | No metal touches the tube. The printed cap grips with soft plastic ribs, and the dust cap keeps its own felt lining. |
+| Doesn't mark the telescope | Nylon bolts and standoffs | No metal touches the tube. Both versions grip with felt: the printed cap is lined like the AP cap, and the dust cap keeps its own. |
 
 Three further choices are specific to this scope:
 
@@ -38,7 +38,7 @@ Three further choices are specific to this scope:
 | Half grating | pitch 3.40 mm: 1.70 mm slot / 1.70 mm bar (Bahtinov factor 180) |
 | Quarter gratings | pitch 2.55 mm: 1.275 mm slot / 1.275 mm bar (BF 240), ±18° |
 | Open area | 47% of the clear aperture |
-| Printed cap | Ø118 mm, 12.4 mm tall, 112.8 mm bore with 12 grip ribs to Ø111.7 mm |
+| Printed cap | Ø120.7 mm, 12.4 mm tall, 115.5 mm bore lined with 1 mm felt (copied from the AP dust cap) |
 | CNC | grating cut through the face of the existing AP dust cap |
 
 ## 3. Optics
@@ -134,28 +134,32 @@ and nothing needs tightening.
 
 ### 4.1 Printed cap (start here)
 
-* The plate is 2.4 mm thick and the collar is 10 mm deep with a 2.6 mm wall. That is plenty
-  for a cap that only goes on while focusing, and keeps it flat for carrying.
-* The bore is 112.8 mm: the 112 mm shield plus 0.4 mm clearance on each side.
-  The gap keeps the walls from rubbing.
-* Twelve vertical ribs inside the bore reach in to Ø111.7 mm, so each one
-  squeezes the shield by 0.15 mm. Ribs flex, so they give a firm,
-  even grip that tolerates normal print variation. A plain tight bore would be
-  either too loose or impossible to push on.
-* A 2 mm lead-in chamfer at the open end tapers the rib tops so the cap starts
-  on easily. The ribs stop 1 mm short of the plate, so the shield's rim seats
-  flat against it.
+**A copy of the AP dust cap's fit.** AP lists the dew shield tube as 112 mm
+OD, but a cap grips the larger black end ring at the front of the shield. We
+couldn't measure that ring, but the AP dust cap is known to fit it. So the
+printed cap copies the dust cap's inside: a 115.5 mm bore (the cap's measured
+bare-metal ID) lined with the same kind of felt, about 1 mm thick uncompressed
+including its adhesive. Felt to felt that leaves about 113.5 mm, matching the
+AP cap's roughly 114 mm.
+
+* The plate is 2.4 mm thick and the collar is 10 mm deep with a 2.6 mm wall.
+  That is plenty for a cap that only goes on while focusing, and keeps it flat
+  for carrying. The outside is Ø120.7 mm.
+* Line the bore with a strip of 1 mm self-adhesive felt, about 9 mm wide and
+  363 mm long (π × 115.5), butted end to end.
+* A 1 mm lead-in chamfer at the open end helps it start on.
 * Print it front face down, as exported. It needs no supports.
 
-**Tune the fit before printing the full cap.** Print `fit_test_ring.stl`: the
-same collar and ribs, 10 mm deep, about 15 minutes. Then:
+**Check the fit before printing the full cap.** Print `fit_test_ring.stl`,
+the same collar with only a narrow front flange. Put the felt in and try it on
+the shield. If it's loose or tight, change `felt_bore_diameter` by a few tenths
+of a millimetre (printed bores often come out 0.1–0.2 mm small), rebuild, and
+print `cap_print.stl`.
 
-* Too loose: raise `rib_interference` (for example 0.15 → 0.25).
-* Too tight: lower it (0.15 → 0.08).
-* Rebuild, and print `cap_print.stl`.
-
-Every printer and filament comes out a little different, so this one test
-print is worth it.
+**The ribbed alternative.** Setting `grip = "ribs"` replaces the felt with 12
+flexible ribs sized from `shield_od`. That's now set to the ring's estimated
+114 mm, which is a guess, and the ribs are sensitive to a few tenths of a
+millimetre. Use the test ring, and tune `rib_interference` (larger is tighter).
 
 ### 4.2 CNC from the existing dust cap
 
@@ -163,17 +167,8 @@ The AP dust cap already fits the dew shield perfectly, so its skirt becomes the
 mount and the Nomad only cuts the grating through its flat face. That leaves
 the cap's fit, felt and finish untouched.
 
-**Measure the cap first.** The `[dust_cap]` values in the config are
-placeholders until then:
-
-* inside diameter of the skirt (`cap_inner_diameter`)
-* outside diameter (`cap_outer_diameter`)
-* depth from the rim to the inside of the face (`cap_inner_depth`)
-* thickness of the face (`cap_face_thickness`)
-* whether the face is flat, or has a logo, step or lip that the grating would
-  cross
-
-The grating (Ø96 mm) only needs a flat face at least that wide.
+The grating (Ø96 mm) needs a flat face at least that wide; the measured cap's
+face is flat and unmarked across its full 115 mm.
 
 **Measured on the spare cap (4 Dec 2026, calipers):**
 
@@ -189,14 +184,15 @@ The grating (Ø96 mm) only needs a flat face at least that wide.
 | Inside depth (rim to the inside of the face) | 14.5 |
 | Face thickness (17.0 − 14.5) | 2.5 |
 
-The face is flat and unmarked. The felt is about 0.5–0.7 mm thick, and the
-cap's free opening measures about 114 mm. That is about 2 mm more than AP's
-listed 112 mm dew shield OD, so the shield itself should be measured before
-printing the cap. These are not yet applied to the
-`[dust_cap]` config values, which are still the placeholders.
+The face is flat and unmarked. The felt is about 1 mm thick uncompressed,
+including its adhesive, and the cap's free opening is about 114 mm. That is
+about 2 mm more than AP's listed 112 mm dew shield OD, because the cap grips
+the black end ring rather than the tube. These values are in the `[dust_cap]`
+section of the config.
 
 **Fixture.** `dustcap_cnc_fixture.stl` is a printed puck that fills the cap.
-It is 0.5 mm taller than the inside depth, so the face rests on the puck and
+It is 113.7 mm across, so it slides in against the felt without crushing it,
+and 15.0 mm tall: 0.5 mm taller than the inside depth, so the face rests on the puck and
 the skirt rim hangs just clear of the spoilboard. The puck supports the face
 everywhere, so the thin bars don't chatter or bend as they're cut free.
 
@@ -205,7 +201,7 @@ everywhere, so the thin bars don't chatter or bend as they're cut free.
 ### 5.1 Prusa MK4S
 
 * Use PETG or ASA in matte black. PLA works, but it softens in a hot car and
-  its ribs are less springy.
+  any ribs are less springy.
 * 0.4 mm nozzle, 0.2 mm layers. Keep PrusaSlicer's default Arachne perimeters
   so the 1.275 mm bars print as solid walls.
 * Keep elephant-foot compensation on, so the first layer doesn't narrow the
@@ -222,10 +218,12 @@ everywhere, so the thin bars don't chatter or bend as they're cut free.
    are centred on the origin. The `REFERENCE` layer has the cap's outer circle,
    for checking the position. Don't cut that layer. The grating's rotation
    doesn't matter.
-3. **Zero Z on top of the face.** Cut through to the face thickness plus about
-   0.2 mm. The puck's top is sacrificial.
+3. **Zero Z on top of the face.** Cut 2.7 mm deep: the 2.5 mm face plus 0.2 mm
+   into the puck, which is sacrificial.
 4. **Tool.** A 1/32″ (0.79 mm) square end mill, cutting the `GRATING` layer as
-   inside contours. The 1.275 mm slots need a tool under about 1 mm. Start from
+   inside contours. The 1.275 mm slots need a tool under about 1 mm, and it has
+   to cut 2.7 mm deep, so check that its flute (cutting) length is at least
+   3 mm. If it's shorter, use a longer-reach 1/32″ or a 1 mm end mill. Start from
    Carbide Create's built-in aluminium values with shallow passes, and test on
    scrap first.
 5. **Finish.** Deburr with a fine abrasive pad and blow the chips out of the
@@ -248,5 +246,5 @@ python generator/build.py configs/stowaway92.toml          # CAD, about 10 s
 python generator/build.py configs/stowaway92.toml --sim    # + simulation, about 5 min
 ```
 
-Measure your dew shield's real OD with calipers before printing. AP lists it as
-112 mm, and the printed collar follows from that number.
+The printed cap's fit comes from the dust cap's measured bore
+(`felt_bore_diameter`), not from AP's 112 mm tube diameter.

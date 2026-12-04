@@ -81,7 +81,7 @@ def grating_cutter(p: M.Params, z0: float, h: float) -> cq.Workplane:
 
 
 def _collar(p: M.Params, plate_inner_r: float | None, height: float) -> cq.Workplane:
-    """Front plate (z = 0..t) plus a friction-fit collar with grip ribs.
+    """Front plate (z = 0..t) plus a collar: felt-lined bore, or grip ribs.
 
     z = 0 is the sky-facing front; the collar runs +z toward the telescope.
     plate_inner_r: None for a solid plate, else the radius of a central
@@ -96,10 +96,10 @@ def _collar(p: M.Params, plate_inner_r: float | None, height: float) -> cq.Workp
     if plate_inner_r is not None:
         body = body.cut(cq.Workplane("XY").circle(plate_inner_r).extrude(H))
 
-    # vertical grip ribs: cylinders whose tips sit just inside the shield OD
+    # vertical grip ribs (grip = "ribs"): tips sit just inside the shield OD
     rr = p.rib_radius
     rc = p.rib_tip_diameter / 2 + rr
-    for i in range(p.rib_count):
+    for i in range(p.rib_count if p.grip == "ribs" else 0):
         ang = 360.0 * (i + 0.5) / p.rib_count
         rib = (cq.Workplane("XY").workplane(offset=t)
                .center(rc, 0).circle(rr).extrude(height)
@@ -108,7 +108,7 @@ def _collar(p: M.Params, plate_inner_r: float | None, height: float) -> cq.Workp
 
     # lead-in chamfer at the open end; it also tapers the rib tops
     c = p.entry_chamfer
-    r_in = p.rib_tip_diameter / 2 - 0.3
+    r_in = p.rib_tip_diameter / 2 - 0.3 if p.grip == "ribs" else rb
     cham = (cq.Workplane("XY").workplane(offset=H - c)
             .circle(r_in).workplane(offset=c + 0.01).circle(rb + c).loft())
     body = body.cut(cham)
@@ -235,7 +235,7 @@ def drawing(p: M.Params, path: Path):
     ax.add_patch(plt.Circle((0, 0), p.aperture / 2, fill=False, ls="--", color="#2a9d8f",
                             lw=1.2, label=f"clear aperture Ø{p.aperture:g}"))
     ax.add_patch(plt.Circle((0, 0), p.shield_od / 2, fill=False, ls=":", color="#e76f51",
-                            lw=1.2, label=f"dew shield OD Ø{p.shield_od:g}"))
+                            lw=1.2, label=f"dew shield end ring OD Ø{p.shield_od:g} (est.)"))
     ax.set_xlim(-R - 6, R + 6)
     ax.set_ylim(-R - 22, R + 6)
     ax.set_aspect("equal")
@@ -248,8 +248,11 @@ def drawing(p: M.Params, path: Path):
            f"{s['bar_half']:.3f}), BF {p.bahtinov_factor:g}\n"
            f"quarter gratings: pitch {s['pitch_quarter']:.3f} (slot {s['slot_quarter']:.3f} / bar "
            f"{s['bar_quarter']:.3f}), ±{p.angle_deg:g}°\n"
-           f"printed cap: Ø{p.collar_od:.1f} OD, bore Ø{p.bore_diameter:.2f}, "
-           f"{p.rib_count} ribs to Ø{p.rib_tip_diameter:.2f}; front view (sky side); mm")
+           + (f"printed cap: Ø{p.collar_od:.1f} OD, bore Ø{p.bore_diameter:.2f} + "
+              f"{p.felt_thickness:g} mm felt" if p.grip == "felt" else
+              f"printed cap: Ø{p.collar_od:.1f} OD, bore Ø{p.bore_diameter:.2f}, "
+              f"{p.rib_count} ribs to Ø{p.rib_tip_diameter:.2f}")
+           + "; front view (sky side); mm")
     ax.text(-R - 4, -R - 20, txt, fontsize=8.5, family="monospace", va="bottom")
     ax.set_title(f"Bahtinov mask — {p.name}")
     fig.tight_layout()
@@ -312,7 +315,7 @@ def main():
                 summ["sensitivity"] = prev["sensitivity"]
 
     (out / "summary.json").write_text(json.dumps(summ, indent=2, default=float))
-    print(json.dumps({k: summ[k] for k in ("bore_diameter", "rib_tip_diameter", "collar_od",
+    print(json.dumps({k: summ[k] for k in ("grip", "bore_diameter", "collar_od",
                                            "open_area", "slot_counts")}, indent=2, default=float))
 
 

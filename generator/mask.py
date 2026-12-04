@@ -39,7 +39,7 @@ class Params:
     name: str = "stowaway92"
     focal_length: float = 612.0  # mm, AP 92 f/6.65
     aperture: float = 92.0  # mm, clear aperture
-    shield_od: float = 112.0  # mm, dew shield outer diameter
+    shield_od: float = 114.0  # mm, OD of the dew shield's black end ring (what a cap grips)
 
     # --- Grating ---------------------------------------------------------
     # Bahtinov factor BF = focal_length / pitch, where pitch = slot + bar.
@@ -60,7 +60,13 @@ class Params:
     plate_thickness_print: float = 2.4
     collar_wall: float = 2.6
     collar_height: float = 10.0  # how far the dew shield slides in
-    bore_clearance: float = 0.4  # radial gap between bore wall and shield
+    # grip = "felt": a plain bore lined with self-adhesive felt, copied from the
+    #                AP dust cap (known to fit). grip = "ribs": no felt, flexible
+    #                ribs sized from shield_od.
+    grip: str = "felt"
+    felt_bore_diameter: float = 115.5  # AP dust cap's bare-metal inner diameter
+    felt_thickness: float = 1.0  # self-adhesive felt, uncompressed, incl. adhesive
+    bore_clearance: float = 0.4  # ribs only: radial gap between bore wall and shield
     rib_count: int = 12
     rib_radius: float = 1.2  # ribs are vertical half-cylinders
     rib_interference: float = 0.15  # radial squeeze of each rib on the shield
@@ -71,10 +77,10 @@ class Params:
     # MEASURE THESE on the actual cap. Placeholders until then.
     cap_measured: bool = False
     cap_face_thickness: float = 2.0  # thickness of the flat face
-    cap_inner_diameter: float = 112.4  # inside of the skirt
+    cap_inner_diameter: float = 112.4  # inside of the skirt, felt to felt
     cap_outer_diameter: float = 116.0  # outside of the skirt
     cap_inner_depth: float = 20.0  # rim of the skirt to the inside of the face
-    fixture_clearance: float = 0.25  # radial gap, fixture puck to skirt
+    fixture_clearance: float = 0.15  # radial gap, fixture puck to the felt
     fixture_lift: float = 0.5  # puck is this much taller than the inner depth
 
     # --- Simulation ------------------------------------------------------
@@ -94,6 +100,8 @@ class Params:
 
     @property
     def bore_diameter(self) -> float:
+        if self.grip == "felt":
+            return self.felt_bore_diameter
         return self.shield_od + 2 * self.bore_clearance
 
     @property
@@ -114,6 +122,8 @@ class Params:
                 flat.update(v)
             else:
                 flat[k] = v
+        if flat.get("grip", "felt") not in ("felt", "ribs"):
+            raise ValueError("grip must be 'felt' or 'ribs'")
         unknown = set(flat) - set(cls.__dataclass_fields__)
         if unknown:
             raise ValueError(f"unknown parameters in {path}: {sorted(unknown)}")
