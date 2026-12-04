@@ -40,6 +40,7 @@ outside:
 | `fit_test_ring.stl` | **Print this first.** The same collar as the cap with only a narrow front flange. Add the felt, try it on the dew shield, and adjust `felt_bore_diameter` if needed. |
 | `cap_print.stl` | The printed mask cap. Print it as oriented, front face down, with no supports. |
 | `cap_print.step` | The same part, for editing in CAD. |
+| `gcode/cap_print_MK4S_HF04_PETG_0.15.gcode` | Ready to print on an Original Prusa MK4S with the HF0.4 nozzle, in PETG. Sliced with PrusaSlicer 2.9.7: 0.15mm STRUCTURAL, Generic PETG, 3 perimeters, 20% infill, no supports. About 2 h 13 min and 34 g. The matching `.ini` has every setting. |
 | `dustcap_cnc.dxf` | **Nomad 3.** The grating to cut through the dust cap's face. True arcs, in mm, centred on the cap. Layers: `GRATING` (cut) and `REFERENCE` (setup only). |
 | `dustcap_cnc.svg` | The same, as a real-size SVG for Carbide Create. |
 | `dustcap_cnc_fixture.stl` | Printed puck that fills the dust cap and supports its face while it's cut. |
