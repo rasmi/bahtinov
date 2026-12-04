@@ -13,7 +13,7 @@
   "min_slot_length": 4.0,
   "plate_thickness_print": 2.4,
   "collar_wall": 2.6,
-  "collar_height": 20.0,
+  "collar_height": 10.0,
   "bore_clearance": 0.4,
   "rib_count": 12,
   "rib_radius": 1.2,

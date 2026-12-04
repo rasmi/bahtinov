@@ -59,7 +59,7 @@ class Params:
     # --- Printed cap (plate + friction-fit collar) ----------------------
     plate_thickness_print: float = 2.4
     collar_wall: float = 2.6
-    collar_height: float = 20.0  # how far the dew shield slides in
+    collar_height: float = 10.0  # how far the dew shield slides in
     bore_clearance: float = 0.4  # radial gap between bore wall and shield
     rib_count: int = 12
     rib_radius: float = 1.2  # ribs are vertical half-cylinders

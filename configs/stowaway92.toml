@@ -20,7 +20,7 @@ min_slot_length = 4.0
 [printed_cap]      # plate + friction-fit collar, no screws
 plate_thickness_print = 2.4
 collar_wall = 2.6
-collar_height = 20.0
+collar_height = 10.0   # depth the dew shield slides in; short for carrying
 bore_clearance = 0.4      # bore = shield_od + 0.8
 rib_count = 12
 rib_radius = 1.2

@@ -38,7 +38,7 @@ Three further choices are specific to this scope:
 | Half grating | pitch 3.40 mm: 1.70 mm slot / 1.70 mm bar (Bahtinov factor 180) |
 | Quarter gratings | pitch 2.55 mm: 1.275 mm slot / 1.275 mm bar (BF 240), ±18° |
 | Open area | 47% of the clear aperture |
-| Printed cap | Ø118 mm, 22.4 mm tall, 112.8 mm bore with 12 grip ribs to Ø111.7 mm |
+| Printed cap | Ø118 mm, 12.4 mm tall, 112.8 mm bore with 12 grip ribs to Ø111.7 mm |
 | CNC | grating cut through the face of the existing AP dust cap |
 
 ## 3. Optics
@@ -134,7 +134,8 @@ and nothing needs tightening.
 
 ### 4.1 Printed cap (start here)
 
-* The plate is 2.4 mm thick and the collar is 20 mm deep with a 2.6 mm wall.
+* The plate is 2.4 mm thick and the collar is 10 mm deep with a 2.6 mm wall. That is plenty
+  for a cap that only goes on while focusing, and keeps it flat for carrying.
 * The bore is 112.8 mm: the 112 mm shield plus 0.4 mm clearance on each side.
   The gap keeps the walls from rubbing.
 * Twelve vertical ribs inside the bore reach in to Ø111.7 mm, so each one
