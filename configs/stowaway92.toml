@@ -17,20 +17,26 @@ main_divider = 2.6
 quarter_divider = 2.2
 min_slot_length = 4.0
 
-[plate]            # CNC aluminum plate held by three nylon standoffs
-plate_thickness_alu = 1.6    # 0.063" 6061
-plate_thickness_print = 2.4  # same plate printed as a test fit
-standoff_od = 8.0
-standoff_screw = 4.3
-standoff_travel = 1.5
-standoff_angles = [90.0, 210.0, 330.0]
-
-[onepiece]         # printed plate + collar with nylon thumbscrews
-collar_clearance = 0.5
-collar_wall = 3.0
+[printed_cap]      # plate + friction-fit collar, no screws
+plate_thickness_print = 2.4
+collar_wall = 2.6
 collar_height = 20.0
-thumbscrew_angles = [90.0, 210.0, 330.0]
-thumbscrew_z = 12.0
+bore_clearance = 0.4      # bore = shield_od + 0.8
+rib_count = 12
+rib_radius = 1.2
+rib_interference = 0.15   # tune with fit_test_ring.stl: tighter = larger
+entry_chamfer = 2.0
+test_ring_height = 10.0
+
+[dust_cap]         # CNC the grating into the existing AP dust cap
+# PLACEHOLDERS: measure the real cap and set cap_measured = true.
+cap_measured = false
+cap_face_thickness = 2.0
+cap_inner_diameter = 112.4
+cap_outer_diameter = 116.0
+cap_inner_depth = 20.0
+fixture_clearance = 0.25
+fixture_lift = 0.5
 
 [sim]
 pixel_um = 3.76

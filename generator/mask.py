@@ -14,8 +14,9 @@ The quarter slots tilt *toward* their quarter's diagonal. That is the sign
 that makes the X-spike crossing move away from the centre spike as fast as
 possible when the focus is off (see DESIGN.md, "Focus sensitivity").
 
-All 2D geometry is built with shapely so it can be shared by the CAD export
-(CadQuery), the DXF/SVG writers and the diffraction simulation.
+The slot layout is computed with shapely (for the drawing, SVG and open-area
+numbers) and rebuilt with exact arcs in CadQuery (build.py) for the CAD files.
+The diffraction simulation uses the analytic aperture_fn() below.
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ from dataclasses import dataclass, asdict
 from pathlib import Path
 
 from shapely import affinity
-from shapely.geometry import Point, Polygon, box, LineString
+from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
 QUAD_SEGS = 128  # segments per quarter circle for curved edges (~0.01 mm chord error at r=60)
@@ -55,28 +56,26 @@ class Params:
     quarter_divider: float = 2.2  # width of the horizontal divider between quarters
     min_slot_length: float = 4.0  # drop slot fragments shorter than this
 
-    # --- Plate (CNC / flat print) ---------------------------------------
-    plate_thickness_alu: float = 1.6  # 0.063" 6061 sheet
+    # --- Printed cap (plate + friction-fit collar) ----------------------
     plate_thickness_print: float = 2.4
-    standoff_od: float = 8.0  # round nylon spacer touching the dew shield
-    standoff_screw: float = 4.3  # M4 clearance slot width
-    standoff_travel: float = 1.5  # radial adjustment each way
-    standoff_angles: tuple = (90.0, 210.0, 330.0)
-    lobe_margin: float = 4.5  # material around the standoff slot
-    rim_width: float = 3.0  # plate material outside the dew shield OD
-    fillet: float = 4.0  # outline fillet radius
+    collar_wall: float = 2.6
+    collar_height: float = 20.0  # how far the dew shield slides in
+    bore_clearance: float = 0.4  # radial gap between bore wall and shield
+    rib_count: int = 12
+    rib_radius: float = 1.2  # ribs are vertical half-cylinders
+    rib_interference: float = 0.15  # radial squeeze of each rib on the shield
+    entry_chamfer: float = 2.0  # lead-in at the open end (also tapers the ribs)
+    test_ring_height: float = 10.0
 
-    # --- One-piece printed version (plate + collar) ----------------------
-    collar_clearance: float = 0.5  # radial gap to the dew shield (room for felt)
-    collar_wall: float = 3.0
-    collar_height: float = 20.0
-    thumbscrew_angles: tuple = (90.0, 210.0, 330.0)
-    thumbscrew_hole: float = 4.5  # M4 clearance
-    thumbscrew_z: float = 12.0  # height of the screw axis above the plate's front face
-    nut_af: float = 7.0  # M4 nut across flats
-    nut_thickness: float = 3.2
-    boss_width: float = 12.0
-    boss_depth: float = 7.0  # radial thickness of the boss beyond the collar
+    # --- CNC from the existing dust cap ----------------------------------
+    # MEASURE THESE on the actual cap. Placeholders until then.
+    cap_measured: bool = False
+    cap_face_thickness: float = 2.0  # thickness of the flat face
+    cap_inner_diameter: float = 112.4  # inside of the skirt
+    cap_outer_diameter: float = 116.0  # outside of the skirt
+    cap_inner_depth: float = 20.0  # rim of the skirt to the inside of the face
+    fixture_clearance: float = 0.25  # radial gap, fixture puck to skirt
+    fixture_lift: float = 0.5  # puck is this much taller than the inner depth
 
     # --- Simulation ------------------------------------------------------
     pixel_um: float = 3.76
@@ -94,17 +93,16 @@ class Params:
         return self.aperture / 2 + self.margin
 
     @property
-    def collar_id(self) -> float:
-        return self.shield_od + 2 * self.collar_clearance
+    def bore_diameter(self) -> float:
+        return self.shield_od + 2 * self.bore_clearance
+
+    @property
+    def rib_tip_diameter(self) -> float:
+        return self.shield_od - 2 * self.rib_interference
 
     @property
     def collar_od(self) -> float:
-        return self.collar_id + 2 * self.collar_wall
-
-    @property
-    def standoff_radius(self) -> float:
-        """Nominal centre radius of a standoff that just touches the shield."""
-        return self.shield_od / 2 + self.standoff_od / 2
+        return self.bore_diameter + 2 * self.collar_wall
 
     @classmethod
     def load(cls, path: str | Path) -> "Params":
@@ -116,9 +114,6 @@ class Params:
                 flat.update(v)
             else:
                 flat[k] = v
-        for k in ("standoff_angles", "thumbscrew_angles"):
-            if k in flat:
-                flat[k] = tuple(flat[k])
         unknown = set(flat) - set(cls.__dataclass_fields__)
         if unknown:
             raise ValueError(f"unknown parameters in {path}: {sorted(unknown)}")
@@ -134,7 +129,8 @@ class Params:
             slot_quarter=self.pitch_quarter * self.duty,
             bar_quarter=self.pitch_quarter * (1 - self.duty),
             r_pattern=self.r_pattern,
-            collar_id=self.collar_id,
+            bore_diameter=self.bore_diameter,
+            rib_tip_diameter=self.rib_tip_diameter,
             collar_od=self.collar_od,
         )
         return d
@@ -203,48 +199,6 @@ def open_area(p: Params) -> dict[str, float]:
     res["total"] = sum(res.values())
     res["fraction"] = res["total"] / ap.area
     return res
-
-
-# ---------------------------------------------------------------------------
-# Plate outline (CNC version and its printed test twin)
-# ---------------------------------------------------------------------------
-
-
-def _polar(r: float, ang_deg: float) -> tuple[float, float]:
-    a = math.radians(ang_deg)
-    return (r * math.cos(a), r * math.sin(a))
-
-
-def standoff_slots(p: Params) -> list[Polygon]:
-    """Radial slots for the nylon standoffs (the Apertura-style grip)."""
-    out = []
-    r0 = p.standoff_radius - p.standoff_travel
-    r1 = p.standoff_radius + p.standoff_travel
-    for ang in p.standoff_angles:
-        seg = LineString([_polar(r0, ang), _polar(r1, ang)])
-        out.append(seg.buffer(p.standoff_screw / 2, quad_segs=QUAD_SEGS // 4))
-    return out
-
-
-def plate_outline(p: Params) -> Polygon:
-    base = Point(0, 0).buffer(p.shield_od / 2 + p.rim_width, quad_segs=QUAD_SEGS)
-    lobes = []
-    r0 = p.standoff_radius - p.standoff_travel
-    r1 = p.standoff_radius + p.standoff_travel
-    for ang in p.standoff_angles:
-        seg = LineString([_polar(r0 - 6, ang), _polar(r1, ang)])
-        lobes.append(seg.buffer(p.standoff_screw / 2 + p.lobe_margin, quad_segs=QUAD_SEGS // 2))
-    shape = unary_union([base, *lobes])
-    f = p.fillet
-    # close (fillet concave corners) then open (round convex corners)
-    shape = shape.buffer(f, quad_segs=QUAD_SEGS // 2).buffer(-f, quad_segs=QUAD_SEGS // 2)
-    return shape
-
-
-def plate_2d(p: Params) -> Polygon:
-    """Full flat plate: outline minus slots minus standoff slots."""
-    cut = unary_union([*sum(slots(p).values(), []), *standoff_slots(p)])
-    return plate_outline(p).difference(cut)
 
 
 # ---------------------------------------------------------------------------
