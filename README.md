@@ -42,6 +42,7 @@ outside:
 | `cap_print.step` | The same part, for editing in CAD. |
 | `gcode/cap_print_MK4S_HF04_PETG_0.15.gcode` | Ready to print on an Original Prusa MK4S with the HF0.4 nozzle, in PETG. Sliced with PrusaSlicer 2.9.7: 0.15mm STRUCTURAL, Generic PETG, 3 perimeters, 20% infill, no supports. About 2 h 13 min and 34 g. The matching `.ini` has every setting. |
 | `gcode/cap_print_MK4S_HF04_PETG_0.20_SPEED.gcode` | Faster version of the same print: 0.20mm SPEED @MK4S HF0.4, Generic PETG, 3 perimeters, 20% infill, no supports. About 53 min and 33 g. The matching `.ini` has every setting. |
+| `gcode/cap_print_MK4S_HF04_PETG_0.15_SPEED.gcode` | Middle option: same fine 0.15 mm layers as the STRUCTURAL file, printed faster (0.15mm SPEED @MK4S HF0.4, Generic PETG, 3 perimeters, 20% infill). About 1 h 10 min and 34 g. |
 | `dustcap_cnc.dxf` | **Nomad 3.** The grating to cut through the dust cap's face. True arcs, in mm, centred on the cap. Layers: `GRATING` (cut) and `REFERENCE` (setup only). |
 | `dustcap_cnc.svg` | The same, as a real-size SVG for Carbide Create. |
 | `dustcap_cnc_fixture.stl` | Printed puck that fills the dust cap and supports its face while it's cut. |
