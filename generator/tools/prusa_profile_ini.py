@@ -38,7 +38,7 @@ for kind, name in (("printer", PRINTER), ("print", PRINT), ("filament", FIL)):
 cfg.update({
     "printer_settings_id": PRINTER, "print_settings_id": PRINT, "filament_settings_id": FIL,
     "perimeters": "3", "fill_density": "20%", "support_material": "0",
-    "support_material_auto": "0", "brim_width": "0",
+    "support_material_auto": "0", "brim_width": "0", "binary_gcode": "0",
 })
 with open(out, "w") as f:
     for k, v in cfg.items():
