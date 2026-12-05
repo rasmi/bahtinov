@@ -153,6 +153,24 @@ AP cap's roughly 114 mm.
   edge, so the first couple of layers step in slightly; that prints fine.
 * Print it front face down, as exported. It needs no supports.
 
+**First print (4 Dec 2026).** Black PETG on a Prusa MK4S, 0.15mm STRUCTURAL
+(`gcode/cap_print_MK4S_HF04_PETG_0.15.gcode`), 2 h 13 min. Measured with
+calipers:
+
+| | Design | Printed |
+|---|---|---|
+| Bore (inside diameter, no felt) | 115.5 | 115.0 |
+| Outside diameter | 120.7 | 120.0 |
+| Collar wall | 2.6 | 2.5 |
+| Total height | 12.4 | 12.3 |
+| Insertable depth | 10.0 | 9.9 |
+
+The diameters came out about 0.5% small, which is normal PETG shrinkage. With
+1 mm felt the free opening is about 113.0 mm, so the fit on the ~114–114.5 mm
+end ring will be snug to tight: firmer than the AP cap. Try the bare cap on the
+shield first; if 1 mm felt is too tight, use 0.5–0.8 mm felt. A reprint scaled
+by about 100.5% would bring the bore to 115.5 mm.
+
 **Check the fit before printing the full cap.** Print `fit_test_ring.stl`,
 the same collar with only a narrow front flange. Put the felt in and try it on
 the shield. If it's loose or tight, change `felt_bore_diameter` by a few tenths
@@ -173,7 +191,14 @@ the cap's fit, felt and finish untouched.
 The grating (Ø96 mm) needs a flat face at least that wide; the measured cap's
 face is flat and unmarked across its full 115 mm.
 
-**Measured on the spare cap (4 Dec 2026, calipers):**
+**There are two AP cap versions.** The measurements below are from the newer
+Stowaway cap (17.0 mm tall), which stays as the dust cap. The spare cap that
+will be machined is the older Stowaway cap, which is shorter (about the height
+of the printed cap, ~12 mm). Its measurements are still to come; it will get
+its own `[dust_cap]` values and fixture height, and both versions stay in the
+project.
+
+**Measured on the newer cap (4 Dec 2026, calipers):**
 
 | | mm |
 |---|---|
