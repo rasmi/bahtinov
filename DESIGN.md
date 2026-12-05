@@ -171,14 +171,41 @@ end ring will be snug to tight: firmer than the AP cap. Try the bare cap on the
 shield first; if 1 mm felt is too tight, use 0.5–0.8 mm felt. A reprint scaled
 by about 100.5% would bring the bore to 115.5 mm.
 
-**Felt fitted (5 Dec 2026).** What worked on this print:
+**Liner fitted (5 Dec 2026).** What worked on this print:
 
+* Material: self-adhesive **velvet** tape, not felt
+  ([Amazon B09PZWL4KN](https://www.amazon.com/dp/B09PZWL4KN)). Its texture
+  closely matches the AP cap's liner. AP's backing is more like a thin canvas;
+  this tape's backing is thinner. Real felt tape was also tried on the bench
+  and judged too thick, and it feels quite different from the stock liner.
 * Width **9 mm**. The 9.9 mm insertable depth less the 1 mm lead-in chamfer
   at the open end leaves 9 mm of straight wall, so a 9 mm strip sits flat
   without riding up onto the chamfer.
-* Length: one **18 × 181 mm** piece of 1 mm adhesive felt, cut in half
-  lengthwise into two **9 × 181 mm** strips, laid end to end. The 362 mm total
-  filled the 115.0 mm bore's circumference (π × 115.0 ≈ 361 mm) exactly.
+* Length: one **18 × 181 mm** piece, cut in half lengthwise into two
+  **9 × 181 mm** strips, laid end to end. The 362 mm total filled the 115.0 mm
+  bore's circumference (π × 115.0 ≈ 361 mm) exactly.
+
+**Fit verdict.** On the scope it's basically a perfect fit: slightly snugger
+than the AP cap, but still easy to put on and take off. **Don't change the
+functional sizing.** The 115.5 mm design bore printed at 115.0 mm in PETG, and
+with the velvet liner that is right. Keep the bore as it is; don't scale the
+print up to cancel the shrinkage.
+
+**Ideas for a v2 (looks only, fit unchanged):**
+
+* **Collar height (optional).** The cap sits a little shorter than the dew
+  shield's retaining ring. That's intentional here, to keep it thin for
+  carrying, but adding about 2 mm to `collar_height` would line it up with the
+  ring for anyone who prefers the look.
+* **Bigger front edge radius.** 1.5 mm reads small; about 2.5 mm
+  (`front_edge_radius`), close to the most the 2.4 mm face allows.
+* **No inner lead-in chamfer.** Drop the 1 mm chamfer inside the open end so
+  the liner runs right to the edge, like AP's. Then cut the strips to the full
+  insertable depth (about 10 mm) instead of 9 mm.
+* **Small outer chamfer on the open rim**, like AP's cap has on the outside of
+  its rim edge.
+* **Seam.** Use PrusaSlicer's scarf seam, or put the seam where the
+  orientation notch goes, so the vertical seam stripe on the collar disappears.
 
 **Check the fit before printing the full cap.** Print `fit_test_ring.stl`,
 the same collar with only a narrow front flange. Put the felt in and try it on
