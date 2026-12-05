@@ -171,6 +171,15 @@ end ring will be snug to tight: firmer than the AP cap. Try the bare cap on the
 shield first; if 1 mm felt is too tight, use 0.5–0.8 mm felt. A reprint scaled
 by about 100.5% would bring the bore to 115.5 mm.
 
+**Felt fitted (5 Dec 2026).** What worked on this print:
+
+* Width **9 mm**. The 9.9 mm insertable depth less the 1 mm lead-in chamfer
+  at the open end leaves 9 mm of straight wall, so a 9 mm strip sits flat
+  without riding up onto the chamfer.
+* Length: one **18 × 181 mm** piece of 1 mm adhesive felt, cut in half
+  lengthwise into two **9 × 181 mm** strips, laid end to end. The 362 mm total
+  filled the 115.0 mm bore's circumference (π × 115.0 ≈ 361 mm) exactly.
+
 **Check the fit before printing the full cap.** Print `fit_test_ring.stl`,
 the same collar with only a narrow front flange. Put the felt in and try it on
 the shield. If it's loose or tight, change `felt_bore_diameter` by a few tenths
