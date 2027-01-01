@@ -317,9 +317,12 @@ def plot(img: np.ndarray, r: Result, out: str) -> None:
     cx, cy = r.cross
     bg, top = np.median(img), img.max()
     shown = np.arcsinh(np.clip((img - bg) / (top - bg), 0, 1) * 50) / math.asinh(50)
-    for ax, half, title in zip(axes, (400, 12), ("Fitted spikes", "Where the lines cross")):
-        # The core is saturated, so dim it where it would drown the lines.
-        ax.imshow(shown, cmap="gray", interpolation="nearest", vmin=0, vmax=1 if half > 100 else 4)
+    for ax, half, title in zip(axes, (400, 40), ("Fitted spikes", "Where the lines cross")):
+        if half > 100:
+            ax.imshow(shown, cmap="gray", interpolation="nearest")
+        else:
+            # The image as taken, darkened so the lines stand out over the core.
+            ax.imshow(img, cmap="gray", interpolation="nearest", vmin=bg, vmax=bg + 2.5 * (top - bg))
         for ln, col in zip(r.lines, ("#ff5a4f", "#4fb3ff", "#4fb3ff")):
             s = np.array([-3.0, 3.0]) * half
             x, y = ln.at(s, ln.a + ln.b * s)
