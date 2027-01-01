@@ -1,8 +1,14 @@
-# Update .github/release-notes.md, then push a tag such as v1.0 to publish a release with the files to print and cut:
-#   git tag v1.0 && git push origin v1.0
+# Publishes a release with the files to print and cut. First update
+# .github/release-notes.md, then use "Run workflow" on GitHub's Actions tab,
+# or push a tag: git tag v1.0 && git push origin v1.0
 name: Release
 
 on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: New tag, such as v1.0
+        required: true
   push:
     tags: ["v*"]
 
@@ -12,6 +18,8 @@ permissions:
 jobs:
   ci:
     uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: write # ci.yml asks for it, but only commits on pushes to main
 
   release:
     needs: ci
@@ -20,13 +28,21 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Stop if the committed files are out of date
+        if: needs.ci.outputs.changed == 'true'
+        run: |
+          echo "::error::output/ doesn't match the config here. Wait for CI on main to commit the rebuilt files, then release that commit."
+          exit 1
       - uses: actions/checkout@v7
-      # CI has just confirmed that these committed files match the config.
+      - name: Check the G-code was sliced from this cap_print.stl
+        working-directory: output/stowaway92
+        run: sha256sum --check gcode/sliced_from.sha256
       - name: Publish the release
+        working-directory: output/stowaway92
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.version || github.ref_name }}
         run: |
-          cd output/stowaway92
-          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes \
             --notes-file "$GITHUB_WORKSPACE/.github/release-notes.md" \
             *.stl *.step *.dxf *.svg drawing.png gcode/*.gcode

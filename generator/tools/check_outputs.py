@@ -1,19 +1,19 @@
-"""Check that the committed CAD files are what build.py makes from the config.
+"""Report whether the committed CAD files are what build.py makes from the config.
 
     uv run generator/build.py configs/stowaway92.toml
     uv run generator/tools/check_outputs.py
 
-Compares the files just built in output/ with the ones in the last commit, and
-fails if a dimension moved: someone changed the config or the generator without
-committing the rebuilt files. Timestamps and rounding noise are ignored.
-cap_print.step is not compared; it is the same solid as cap_print.stl.
+Compares the files just built in output/ with the ones in the last commit.
+Timestamps and rounding noise are ignored, so CI only commits rebuilt files when
+a dimension moved. cap_print.step is not compared; it is the same solid as
+cap_print.stl.
 """
 
 import io
 import json
+import os
 import re
 import subprocess
-import sys
 from pathlib import Path
 
 import ezdxf
@@ -73,8 +73,8 @@ def same(a, b) -> bool:
 READERS = {".stl": stl, ".dxf": dxf, ".svg": svg, ".json": summary}
 
 
-def main() -> int:
-    stale = []
+def main() -> None:
+    changed = False
     for path in sorted((ROOT / "output").glob("*/*")):
         read = READERS.get(path.suffix)
         if read is None:
@@ -83,12 +83,11 @@ def main() -> int:
         old = subprocess.run(["git", "show", f"HEAD:{name}"], cwd=ROOT, capture_output=True)
         ok = old.returncode == 0 and same(read(old.stdout), read(path.read_bytes()))
         print(f"{'ok     ' if ok else 'CHANGED'} {name}")
-        if not ok:
-            stale.append(name)
-    if stale:
-        print("\nThe committed files are out of date. Run build.py and commit output/.")
-    return 1 if stale else 0
+        changed |= not ok
+    if out := os.environ.get("GITHUB_OUTPUT"):
+        with open(out, "a") as f:
+            f.write(f"changed={str(changed).lower()}\n")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

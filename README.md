@@ -102,7 +102,16 @@ All dimensions live in [`configs/stowaway92.toml`](configs/stowaway92.toml).
 The printed cap's fit comes from the dust cap's measured bore
 (`felt_bore_diameter`), not from AP's 112 mm tube diameter.
 
-After changing the config or the generator, commit the rebuilt `output/` too.
-GitHub Actions rebuilds the files on every push and fails if the committed ones
-don't match. Pushing a tag such as `v1.0` publishes a release with the files to
-print and cut.
+You can also just edit the config and push to main. GitHub Actions rebuilds the
+CAD files, drawing and simulation, and commits them if a dimension changed. It
+can't redo the G-code or the 3D preview pictures. After slicing a new
+`cap_print.stl`, record which file you sliced:
+
+```
+cd output/stowaway92 && sha256sum cap_print.stl > gcode/sliced_from.sha256
+```
+
+To publish a release, update
+[`.github/release-notes.md`](.github/release-notes.md) and run the
+[Release workflow](https://github.com/rasmi/bahtinov/actions/workflows/release.yml)
+with a new version number. It stops if the G-code is older than the cap.
