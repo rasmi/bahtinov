@@ -33,9 +33,9 @@ input[type=range]{width:100%;height:40px;accent-color:var(--red);display:block}
 </head>
 <body>
 <main>
-<h1>Change the mask, see the star</h1>
-<p>Each picture is calculated live on your graphics card, for a 92 mm f/6.65 telescope. It starts rough and sharpens as more colors of light are added. <a href="./">Back to the comparison and blind test</a></p>
-<div class="row" role="group" aria-label="View"><button id="bright" aria-pressed="true">Bright star, full arms</button><button id="faint" aria-pressed="false">Fainter star, close up</button><button id="sweep" aria-pressed="false">Sweep through focus</button></div>
+<h1>Live mask simulator</h1>
+<p>Change a mask and see what a star would look like through it. Your graphics card calculates each picture, for a 92 mm f/6.65 telescope. After a change, the picture needs a moment to become smooth. <a href="./">Back to the comparison and blind test</a></p>
+<div class="row" role="group" aria-label="View"><button id="bright" aria-pressed="true">Bright star, whole pattern</button><button id="faint" aria-pressed="false">Fainter star, center only</button><button id="sweep" aria-pressed="false">Animate the focus</button></div>
 <div class="pair" id="pair"></div>
 <div class="focus"><label for="z"><span>Focus <b id="zv"></b></span></label><input id="z" type="range" min="-300" max="300" step="5" value="60"></div>
 <div class="sky" id="sky"></div>
@@ -47,23 +47,23 @@ const $ = id => document.getElementById(id);
 // name, number in sim.js, sliders: [label, unit, min, max, step, start]
 const TILT = (v, max = 30) => ["Tilt", "°", 0, max, .25, v], PITCH = v => ["Slot width", " mm", .6, 4, .025, v];
 const TYPES = [
-  ["Bahtinov", 0, [TILT(18), PITCH(1.7), ["Outer slots ÷ middle slots", "", .4, 1.2, .05, .75]]],
-  ["Trifork", 1, [TILT(3.5, 12), PITCH(1.275), ["Arms", "", 2, 14, 4, 6]]],
-  ["Long-arm Trifork", 1, [TILT(1, 12), PITCH(1.275), ["Arms", "", 2, 14, 4, 6]]],
+  ["Bahtinov", 0, [TILT(18), PITCH(1.7), ["Width of the tilted slots, compared with the others", "", .4, 1.2, .05, .75]]],
+  ["Trifork", 1, [TILT(3.5, 12), PITCH(1.275), ["Number of arms", "", 2, 14, 4, 6]]],
+  ["Long-arm Trifork", 1, [TILT(1, 12), PITCH(1.275), ["Number of arms", "", 2, 14, 4, 6]]],
   ["tri-Bahtinov", 3, [TILT(18), PITCH(1.7)]],
   ["Fork cross", 2, [TILT(3, 12), PITCH(1.275)]],
-  ["Zipper", 4, [null, ["Left slot width", " mm", .8, 5, .05, 2.55]]],
+  ["Zipper", 4, [null, ["Slot width, left half", " mm", .8, 5, .05, 2.55]]],
   ["Arcs", 5, [["Slot radius", " mm", 100, 2000, 20, 600], PITCH(1.7)]],
   ["Bead on a wire", 6, [null, PITCH(1.7)]],
   ["No mask", 7, []]];
 const LIGHTS = {"Luminance (400–700 nm)": [400, 700], "Red (600–690 nm)": [600, 690], "Green (500–580 nm)": [500, 580], "Blue (410–500 nm)": [410, 500], "H-alpha (7 nm)": [652.8, 659.8], "OIII (7 nm)": [497.2, 504.2]};
-const SKY = [["light", "Star brightness", 6, 10, .1, 8.6, v => v < 7 ? "faint" : v < 8.2 ? "medium" : v < 9.2 ? "bright" : "very bright"], ["seeing", "Seeing", 1, 6, .1, 2.5, v => `${(+v).toFixed(1)}″`],
-  ["stretch", "Stretch", .3, 3, .1, 2.3, v => v < .7 ? "nearly linear" : v < 1.7 ? "gentle" : "strong"], ["span", "Zoom", 60, 480, 4, 400, v => `${v} pixels across`]];
+const SKY = [["light", "Star brightness", 6, 10, .1, 8.6, v => v < 7 ? "faint" : v < 8.2 ? "medium" : v < 9.2 ? "bright" : "very bright"], ["seeing", "Blur from the air (seeing)", 1, 6, .1, 2.5, v => `${(+v).toFixed(1)}″`],
+  ["stretch", "Brightening of faint parts (stretch)", .3, 3, .1, 2.3, v => v < .7 ? "very little" : v < 1.7 ? "some" : "strong"], ["span", "Area shown", 60, 480, 4, 400, v => `${v} pixels wide`]];
 const range = (id, name, lo, hi, step, v) => `<label for="${id}"><span>${name} <b id="${id}-v"></b></span></label><input id="${id}" type="range" min="${lo}" max="${hi}" step="${step}" value="${v}">`;
 
 $("pair").innerHTML = [0, 1].map(i => `<div><select id="m${i}" aria-label="Mask ${i + 1}">${TYPES.map((t, n) => `<option value="${n}">${t[0]}</option>`).join("")}</select><canvas id="c${i}" width="800" height="800"></canvas><div class="own"><div id="o${i}"></div><canvas id="s${i}" width="240" height="240"></canvas></div></div>`).join("");
 $("sky").innerHTML = SKY.map(([id, n, a, b, s, v]) => `<div>${range(id, n, a, b, s, v)}</div>`).join("") +
-  `<div><label for="color">Light</label><select id="color">${Object.keys(LIGHTS).map(k => `<option>${k}</option>`).join("")}</select></div><label class="check"><input type="checkbox" id="noisy" checked>Camera noise</label>`;
+  `<div><label for="color">Filter</label><select id="color">${Object.keys(LIGHTS).map(k => `<option>${k}</option>`).join("")}</select></div><label class="check"><input type="checkbox" id="noisy" checked>Camera noise</label>`;
 $("m0").value = 0; $("m1").value = 1;
 
 let sim, acc, optics = 1, display = 1, sweeping = false, glow = .015;
@@ -118,7 +118,7 @@ const loop = async () => {
     }
     await settle();
     const ms = performance.now() - t; batch = Math.max(1, Math.min(24, Math.round(batch * Math.max(.5, Math.min(2, 30 / ms)))));
-    $("state").textContent = pairs < FULL ? "Sharpening…" : "Finished.";
+    $("state").textContent = pairs < FULL ? "Calculating…" : "Done.";
     if (pairs >= FULL && done === optics && drawn === display && !sweeping) return;
   }
 };

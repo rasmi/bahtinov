@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Focus mask lab</title>
-<meta name="description" content="Simulated stars through 22 telescope focusing masks, with a focus slider and a blind test.">
+<meta name="description" content="Compare simulated star pictures from 22 telescope focusing masks, and take a blind test.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;750&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0a0808;--panel:#181112;--ink:#f6efec;--soft:#b9a9a5;--red:#ff5d4d;--line:#3a2a2a}
@@ -50,9 +50,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);display:block}
 </head>
 <body>
 <header>
-<h1>Which mask shows you focus first?</h1>
-<p><span>Simulated stars through telescope focusing masks, all with the same 92 mm f/6.65 scope, camera, seeing and exposure. Drag the slider and watch which one changes first. The Triforks are new; the Bahtinov is the one in use now. <a href="live.html">Or change the masks yourself in the live simulator</a>.</span></p>
-<div class="view" role="group" aria-label="View"><button data-v="full" aria-pressed="true">Bright star, full arms</button><button data-v="inner" aria-pressed="false">Fainter star, close up</button></div>
+<h1>Compare focusing masks</h1>
+<p><span>These are simulated pictures of a star seen through different focusing masks. The telescope (92 mm, f/6.65), camera and air are the same for all of them. Move the slider to put the star out of focus and compare how clearly each mask shows it. To change a mask's design, use the <a href="live.html">live simulator</a>.</span></p>
+<div class="view" role="group" aria-label="View"><button data-v="full" aria-pressed="true">Bright star, whole pattern</button><button data-v="inner" aria-pressed="false">Fainter star, center only</button></div>
 <div class="pair">
 <div><select id="left" aria-label="Left mask"></select><canvas id="cl" width="800" height="800"></canvas></div>
 <div><select id="right" aria-label="Right mask"></select><canvas id="cr" width="800" height="800"></canvas></div>
@@ -63,32 +63,35 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);display:block}
 
 <section class="test">
 <h2>Blind test</h2>
-<p><span>Each star is slightly out of focus. Decide which of the two sides it belongs to, and guess if you can't tell. The masks come in random order.</span></p>
-<div class="view"><button class="go" data-t="full">Bright stars, full arms (36)</button><button class="go" data-t="inner">Fainter stars, close up (32)</button></div>
+<p><span>A star can be out of focus in two directions: the camera is too close to the telescope, or too far from it. This test calls them A and B. For each star, choose the direction you think it is. If you can't tell, guess. The stars come in random order, and you see the answer after each one.</span></p>
+<div class="view"><button class="go" data-t="full">Test with bright stars (36)</button><button class="go" data-t="inner">Test with fainter stars (32)</button></div>
 <div class="arena" id="arena" hidden>
 <div><canvas id="ct" width="800" height="800"></canvas></div>
 <div><p id="count"></p>
-<p>Which side does it match? The samples below are 100 µm out of focus.</p>
-<div class="keys"><button id="a"><canvas id="ka" width="288" height="288"></canvas>Side A (← key)</button><button id="b"><canvas id="kb" width="288" height="288"></canvas>Side B (→ key)</button></div>
+<p>Which example does it look more like? Both examples are 100 µm out of focus.</p>
+<div class="keys"><button id="a"><canvas id="ka" width="288" height="288"></canvas>Direction A (← key)</button><button id="b"><canvas id="kb" width="288" height="288"></canvas>Direction B (→ key)</button></div>
 <div id="say" aria-live="polite"></div></div>
 </div>
 <div id="result" hidden>
 <div class="bars" id="bars"></div>
 <p id="verdict"></p>
-<p><button id="copy">Copy my results</button> <button id="again">Take it again</button></p>
+<p><button id="copy">Copy my results</button> <button id="again">Repeat the test</button></p>
 </div>
 </section>
 
 <section>
-<h2>Every mask that was tried</h2>
-<p><span>The same slider drives all of these. “Close up” is the defocus where the close-up picture of a fainter star first looks lopsided by a fixed measure. It does not carry over to bright stars: there the Trifork and the Bahtinov come out nearly level. “Software” is the smallest error a program could reach on one frame of a faint star. Lower is better for both. The critical focus zone is ±59 µm.</span></p>
+<h2>All the masks</h2>
+<p><span>The slider at the bottom changes the focus of every star below. Each mask has two scores, and lower is better for both:</span></p>
+<p><span><b>By eye:</b> how far out of focus a fainter star must be before the picture clearly changes. This is calculated with a formula, not measured with people. For bright stars, the Trifork and the Bahtinov score about the same.</span></p>
+<p><span><b>By software:</b> the smallest focus error a program could measure from one picture of a faint star.</span></p>
+<p><span>For this telescope, a star within 59 µm of perfect focus still looks sharp. Names in red are new ideas from this project. The others already existed.</span></p>
 <div class="grid" id="grid"></div>
 <div class="dial"><label for="z2"><span>Focus: <b id="zt2"></b></span></label><input id="z2" type="range" min="-200" max="200" step="10" value="60"></div>
 </section>
 
 <footer>
-<p><span>Everything here is simulated, and the Triforks have not been tried on a real star yet. The scores are formulas, not tests with people, which is why the blind test is here. The soft glow around bright stars is added to match a real photo. Your results stay in your browser.</span></p>
-<p><a href="https://github.com/rasmi/bahtinov/tree/main/experimental">How it was designed, the code and the STL</a></p>
+<p><span>Everything on this page is simulated. The new masks have not been tested on a real star. The glow around bright stars was added so they look like a real photo. Your test results are not sent anywhere.</span></p>
+<p><a href="https://github.com/rasmi/bahtinov/tree/main/experimental">Read how the masks were designed, and get the code and the STL file</a></p>
 </footer>
 
 <script>
@@ -96,29 +99,29 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);display:block}
 // Two sets of sprites: frame size, um per step, folder. Each runs from -200 to +200 um.
 const VIEWS = {inner: {N: 96, step: 10, dir: "frames"}, full: {N: 400, step: 20, dir: "field"}};
 const MASKS = [
- // file, name, idea, visible at, software, new?
- ["trifork","Trifork","Six wedges, slots tilted +3.5° and −3.5° in turn. Alternate arms close, so a Y lights up and flips with the side of focus.","16 µm","0.47 µm",1],
- ["longfork","Long-arm Trifork","The Trifork with a 1° tilt, so the two lines of an arm still touch far from the star. Made for bright stars; weaker on faint ones.","51 µm","0.87 µm",1],
- ["ten_arms","Ten arms","The Trifork with ten wedges. As sensitive, but dimmer and busier.","16 µm","0.48 µm",1],
- ["trifork_arcs","Curved Trifork","The Trifork with curved slots, so each arm has a waist that slides.","18 µm","0.51 µm",1],
- ["fork_cross","Fork cross","Two pairs of scissors at right angles. Neighbouring arms close together.","18 µm","0.48 µm",1],
- ["scissors","Scissors","Two gratings at a small angle. One end of the spike closes while the other opens.","29 µm","0.54 µm",1],
- ["triangle","Triangle","Three sectors with radial slots. The three spikes open into a small triangle.","31 µm","0.45 µm",1],
- ["zipper_cross","Zipper cross","Two zippers at right angles.","39 µm","0.45 µm",1],
- ["arc","Arcs","One set of curved slots. The spike pinches, and the pinch slides along it.","44 µm","0.63 µm",1],
- ["zipper","Zipper","Two pitches, one spike. Each half fills the other's gaps, and the dashes stagger.","50 µm","0.53 µm",1],
- ["chevron","Chevron","V slots on both halves. Most of the movement cancels.","78 µm","1.14 µm",1],
- ["seagull","Seagull","Slots fan out from one side and the spike bends into a V. Too smeared to read.","not by 90 µm","1.18 µm",1],
- ["bead","Bead on a wire","Grating on one half, nothing on the other: the star should sit on the line. The optimizer's idea. The cue hides in the star's glare, which the measure skips.","not scored","0.48 µm",1],
- ["bead_cross","Bead cross","Two wires through one bead.","not scored","0.49 µm",1],
- ["spiral","Spiral","Looks the same after half a turn, so it cannot show which side of focus you are on.","never","blind",1],
- ["arc_s","S-arcs","Halves curving opposite ways. Blind for the same reason.","never","blind",1],
- ["sunburst","Sunburst","A wavy experiment. Blind for the same reason.","never","blind",1],
- ["known_tri_bahtinov","tri-Bahtinov","Existing design. Three Bahtinovs in one, made for collimation.","28 µm","0.44 µm",0],
- ["known_ymask","Y-mask","Existing design by Chris Lord. Very bright, but its cue sits in the glare: 41 µm if more of the core is hidden.","23 µm","1.22 µm",0],
- ["known_bahtinov","Bahtinov (ours)","Existing design, as printed for the Stowaway. A textbook version with equal pitches scores 52 µm.","70 µm","0.50 µm",0],
- ["known_carey","Carey","Existing design. Two X patterns slide across each other.","79 µm","1.16 µm",0],
- ["known_hartmann3","3-hole Hartmann","Existing design. Three star images merge at focus.","not by 90 µm","35 µm",0]];
+ // file, name, description, score by eye, score by software, new?
+ ["trifork","Trifork","The mask has six sections, with slots tilted 3.5° left and right in turn. This gives six arms, each made of two lines. Out of focus, the two lines join in every second arm. The joined arms make a Y, which points up in one direction and down in the other.","16 µm","0.47 µm",1],
+ ["longfork","Long-arm Trifork","A Trifork with the slots tilted only 1°. The two lines in each arm stay close together further from the star. It is meant for bright stars and works less well on faint ones.","51 µm","0.87 µm",1],
+ ["ten_arms","Ten arms","A Trifork with ten sections. It scores the same as the Trifork, but each arm is dimmer and there is more to look at.","16 µm","0.48 µm",1],
+ ["trifork_arcs","Curved Trifork","A Trifork with curved slots. It is no better than the one with straight slots.","18 µm","0.51 µm",1],
+ ["fork_cross","Fork cross","Four arms, each made of two lines. Out of focus, the lines join in two arms that are next to each other.","18 µm","0.48 µm",1],
+ ["scissors","Scissors","One arm above the star and one below, each made of two lines. Out of focus, the lines join at one end and spread apart at the other.","29 µm","0.54 µm",1],
+ ["triangle","Triangle","Three lines cross at the star. Out of focus, they no longer meet at one point and form a small triangle.","31 µm","0.45 µm",1],
+ ["zipper_cross","Zipper cross","Two Zippers, one vertical and one horizontal.","39 µm","0.45 µm",1],
+ ["arc","Arcs","All the slots are curved. Out of focus, the line gets thinner on one side of the star and wider on the other.","44 µm","0.63 µm",1],
+ ["zipper","Zipper","Both halves of the mask draw dashes along the same line. Out of focus, the dashes from each half move in opposite directions and no longer line up.","50 µm","0.53 µm",1],
+ ["chevron","Chevron","The slots are V-shaped. The pattern hardly changes when the focus is off.","78 µm","1.14 µm",1],
+ ["seagull","Seagull","The slots spread out like a fan. The pattern is too blurry to judge.","more than 90 µm","1.18 µm",1],
+ ["bead","Bead on a wire","Half of the mask has slots and half is open. In focus, the star sits exactly on the line. The change is very close to the star, and the formula for the score ignores that area.","no score","0.48 µm",1],
+ ["bead_cross","Bead cross","Like Bead on a wire, but with a vertical and a horizontal line.","no score","0.49 µm",1],
+ ["spiral","Spiral","Doesn't work. The picture is the same in both directions, so you can't tell which way to turn the focuser.","can't show direction","can't show direction",1],
+ ["arc_s","S-arcs","Doesn't work, for the same reason as the Spiral.","can't show direction","can't show direction",1],
+ ["sunburst","Sunburst","Doesn't work, for the same reason as the Spiral.","can't show direction","can't show direction",1],
+ ["known_tri_bahtinov","tri-Bahtinov","Three Bahtinov masks combined in one. It is mainly used to align a telescope's mirrors.","28 µm","0.44 µm",0],
+ ["known_ymask","Y-mask","Three bars and no slots, designed by Chris Lord. The change is close to the star, so its score depends on how much glare there is. With more glare it scores 41 µm.","23 µm","1.22 µm",0],
+ ["known_bahtinov","Bahtinov (ours)","The mask already printed for the Stowaway. In focus, the middle line is exactly halfway between the other two. A standard Bahtinov, with slots of equal width, scores 52 µm by eye.","70 µm","0.50 µm",0],
+ ["known_carey","Carey","Makes two X shapes. In focus, they line up.","79 µm","1.16 µm",0],
+ ["known_hartmann3","3-hole Hartmann","Three round holes. Out of focus you see three stars, and in focus they become one.","more than 90 µm","35 µm",0]];
 const $ = id => document.getElementById(id), img = {inner: {}, full: {}};
 const load = (v, name) => img[v][name] ||= Object.assign(new Image(), {onload: () => show(), src: `${VIEWS[v].dir}/${name}.webp`});
 const draw = (cv, v, name, z, dx = 0, dy = 0, noise = 0) => {
@@ -136,13 +139,13 @@ const draw = (cv, v, name, z, dx = 0, dy = 0, noise = 0) => {
 
 $("left").innerHTML = $("right").innerHTML = MASKS.map(m => `<option value="${m[0]}">${m[1]}</option>`).join("");
 $("left").value = "known_bahtinov"; $("right").value = "trifork";
-$("grid").innerHTML = MASKS.map(m => `<div class="${m[5] ? "new" : ""}"><div class="two"><img src="masks/${m[0]}.png" alt="${m[1]} slot pattern"><canvas id="g-${m[0]}" width="288" height="288"></canvas></div><h3>${m[1]}</h3><p class="s">Close up: ${m[3]}. Software: ${m[4]}.</p><p>${m[2]}</p></div>`).join("");
+$("grid").innerHTML = MASKS.map(m => `<div class="${m[5] ? "new" : ""}"><div class="two"><img src="masks/${m[0]}.png" alt="${m[1]} slot pattern"><canvas id="g-${m[0]}" width="288" height="288"></canvas></div><h3>${m[1]}</h3><p class="s">By eye: ${m[3]}<br>By software: ${m[4]}</p><p>${m[2]}</p></div>`).join("");
 
 let z = 60, view = "full";
 const show = () => {
   const t = z ? `${z > 0 ? "+" : "−"}${Math.abs(z)} µm` : "in focus";
   $("zt").textContent = $("zt2").textContent = t;
-  $("zone").textContent = Math.abs(z) <= 59 ? "inside the critical focus zone" : "out of focus";
+  $("zone").textContent = Math.abs(z) <= 59 ? "close enough to look sharp" : "out of focus";
   $("z").step = $("z2").step = VIEWS[view].step; $("z").value = $("z2").value = z;
   draw($("cl"), view, $("left").value, z); draw($("cr"), view, $("right").value, z);
   for (const m of MASKS) draw($("g-" + m[0]), view, m[0], z);
@@ -180,7 +183,7 @@ const begin = async k => {
 const answer = side => {
   if (busy || $("arena").hidden) return; busy = true;
   const t = trials[at]; t.ok = Math.sign(t.z) === side;
-  $("say").textContent = `${t.ok ? "Right." : "Wrong."} It was ${t.size} µm out, on side ${t.z < 0 ? "A" : "B"}.`;
+  $("say").textContent = `${t.ok ? "Right." : "Wrong."} It was ${t.size} µm out of focus, in direction ${t.z < 0 ? "A" : "B"}.`;
   setTimeout(() => { if (++at < trials.length) next(); else finish(); }, 900);
 };
 let text = "";
@@ -190,7 +193,7 @@ const finish = () => {
   const tot = TWO.map(([m]) => n(t => t.mask === m));
   $("bars").innerHTML = SIZES.map(s => `<h3>${s} µm out of focus</h3>` + TWO.map(([m, l], i) => { const [k, c] = n(t => t.mask === m && t.size === s);
     return `<span>${l}</span><i class="${i ? "n" : ""}" style="width:${Math.max(1, 100 * k / c)}%"></i><span>${k} of ${c}</span>`; }).join("")).join("");
-  $("verdict").textContent = `Overall on ${TESTS[kind].name}: ${TWO.map(([, l], i) => `${l} ${tot[i][0]} of ${tot[i][1]}`).join(", ")}. Guessing gets about half. One run is a small sample, so take it a few times before trusting a gap of two or three.`;
+  $("verdict").textContent = `Overall on ${TESTS[kind].name}: ${TWO.map(([, l], i) => `${l} ${tot[i][0]} of ${tot[i][1]}`).join(", ")}. Someone guessing would get about half right. With this few stars, a difference of two or three can be luck, so repeat the test a few times.`;
   text = `Blind test, ${TESTS[kind].name}\n` + TWO.map(([m, l], i) => `${l}: ${tot[i][0]}/${tot[i][1]} (` + SIZES.map(s => `${s} um ${n(t => t.mask === m && t.size === s).join("/")}`).join(", ") + ")").join("\n");
 };
 for (const b of document.querySelectorAll("[data-t]")) b.onclick = () => begin(b.dataset.t);

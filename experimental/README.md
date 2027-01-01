@@ -1,242 +1,257 @@
 # Looking for a better focusing mask
 
-Can something beat the Bahtinov mask? This folder holds the search: what already
-exists, more than a dozen new ideas, a test bench that scores them all the same way, and
-what came out. **Everything here is simulated. Nothing has been tried on a real
-star yet.**
+This folder is an experiment: can another mask show focus more clearly than the
+Bahtinov mask? It contains new mask designs, existing ones for comparison, the
+simulations used to compare them, and the results.
 
-[Try the masks and take the blind test](https://rasmi.github.io/bahtinov/), or
-[change them yourself in the live simulator](https://rasmi.github.io/bahtinov/live.html).
+**Everything here is simulated. None of the new masks has been tested on a real star.**
 
-## The short version
+* [Compare the masks and take a blind test](https://rasmi.github.io/bahtinov/)
+* [Change a mask and see the result live](https://rasmi.github.io/bahtinov/live.html)
 
-* **The Bahtinov is hard to beat on information.** An optimizer that was free to
-  cut any shape got at most 20 to 25 % more focus accuracy out of a faint star.
-* **The Trifork is the best new idea.** It has six arms, each a pair of lines.
-  Out of focus, every other arm closes, and the closed arms form a Y that points
-  up on one side of focus and down on the other.
-* **How much better it is depends on the star.** On a fainter star or a short
-  exposure, its picture looks lopsided at 16 µm of defocus; our Bahtinov needs
-  70 µm. On a bright star with long arms the two are nearly level.
-* **It reads focus more honestly.** Astigmatism, coma and turbulence fool a
-  Bahtinov into a false focus reading. The Trifork's symmetry cancels most of that.
+## Results
 
-![Close up](out/trifork_vs_bahtinov.png)
+* **The best new design is the Trifork.** It makes six arms around the star, each
+  made of two lines. In focus, all six arms look the same. Out of focus, the two lines
+  join in every second arm, and the joined arms make a Y. The Y points up if the focus
+  is off in one direction and down if it is off in the other.
+* **On fainter stars, it is easier to read than our Bahtinov.** By the formula used
+  here, the change becomes visible at 16 µm out of focus, compared with 70 µm.
+* **On bright stars, the two are about the same.** The Y appears close to the star, and
+  that area is overexposed on a bright star.
+* **The Trifork is less affected by flaws in the telescope and by moving air.** These
+  can make a Bahtinov look out of focus when it isn't.
+* **For software, the Bahtinov is already close to the best possible.** A computer
+  search over all kinds of shapes reduced the measurement error by only about 20 %.
 
-The same masks as they look on a bright star in the field. The bottom row is a
-variant with less tilt, made for this view:
+A fainter star, showing only the center of the pattern:
 
-![Bright star](out/field_trifork_vs_bahtinov.png)
+![Fainter star through both masks](out/trifork_vs_bahtinov.png)
 
-## What already exists
+A bright star, showing the whole pattern. The bottom row is a Trifork with less slot
+tilt, designed for bright stars:
 
-| Mask | How you read it |
+![Bright star through three masks](out/field_trifork_vs_bahtinov.png)
+
+## Masks that already exist
+
+| Mask | How you can tell it is in focus |
 |---|---|
-| Hartmann, Scheiner | Two or three holes. The star images merge at focus. |
-| [Bahtinov](https://en.wikipedia.org/wiki/Bahtinov_mask) (2005) | The middle spike is centred in an X. |
-| [Carey](https://en.wikipedia.org/wiki/Carey_mask) | Two X patterns with slightly different angles line up. |
-| [Y-mask](https://www.cloudynights.com/forums/topic/224593-better-alternative-to-bahtinov-focusing-mask/) (Chris Lord) | Three opaque bars. Very bright, fewer and fainter spikes. |
-| [Tri-Bahtinov](https://github.com/cytan299/tribahtinov) | Three Bahtinovs at 120°, mainly for collimation. |
-| GoldFocus | Commercial mask with its own software. Its geometry isn't described on the pages that could be read. |
+| Hartmann and Scheiner | Two or three holes. Out of focus you see several stars; in focus, one. |
+| [Bahtinov](https://en.wikipedia.org/wiki/Bahtinov_mask) (2005) | The middle line is exactly halfway between two crossing lines. |
+| [Carey](https://en.wikipedia.org/wiki/Carey_mask) | Two X shapes line up. |
+| [Y-mask](https://www.cloudynights.com/forums/topic/224593-better-alternative-to-bahtinov-focusing-mask/) (Chris Lord) | Like a Bahtinov, but with three bars and no slots. It lets more light through, but its lines are fainter. |
+| [Tri-Bahtinov](https://github.com/cytan299/tribahtinov) | Three Bahtinov masks in one. Mainly used to align mirrors. |
+| GoldFocus | A commercial mask with its own software. I couldn't find a description of its slots. |
 
-## How masks work, in three rules
+## How these masks work
 
-1. **Each slot draws a line.** A group of parallel slots makes a spike at right
-   angles to them. Out of focus by `d`, the spike from slots centred `c` mm off
-   axis slides sideways by `d·c/f`. All a mask designer can choose is which lines
-   to draw and which way each one slides.
-2. **The slide is limited.** Two spikes can separate by at most `d/N` (N = focal
-   ratio), which is 0.15 µm per µm here. The Bahtinov uses half of that. So a mask
-   can't win by moving much more, only by making the movement easier to see.
-3. **In focus, every mask's picture looks the same upside down.** Out of focus it
-   doesn't. A mask that itself looks the same upside down therefore can't show
-   which side of focus you are on. That rules out spirals and many other pretty
-   patterns. It also means a badly cut slot can't shift the focus point.
+1. **Parallel slots make a line of light.** The line is at a right angle to the slots.
+   When the focus is off, the line moves sideways. How far it moves depends on where
+   the slots are on the mask: slots near the edge move their line the most.
+2. **There is a limit to how far the lines can move.** For this telescope, two lines
+   can move apart by at most 0.15 µm for each 1 µm of focus error. The Bahtinov
+   reaches half of that. So a better mask has to make the movement easier to see.
+3. **Some patterns can't show the direction.** If a mask looks the same after half a
+   turn, its star picture is the same whether the camera is too close or too far away.
+   You can't tell which way to turn the focuser. Spirals have this problem.
 
-## The test bench
+Small errors in the slot widths don't move the point of best focus. This is true for
+every mask here.
 
-[`bench.py`](bench.py) gives every mask the same Stowaway (92 mm f/6.65), 4.42 µm
-pixels, 400 to 700 nm light and 2.5″ seeing.
+## How the masks were compared
 
-* **Software**: the smallest error (µm) any program could reach on one frame of a
-  faint star (500,000 photons through the bare aperture).
-* **Close up**: the defocus (µm) where some part of the picture first differs from
-  its upside-down twin by 25 % of the pattern's brightness. The star's core
-  (10 pixels) is left out. This stands in for "visible at a glance". It is a
-  formula chosen for this study, and its result depends on exposure and stretch.
+All masks were simulated with the same telescope (92 mm, f/6.65), camera (4.42 µm
+pixels), light (400 to 700 nm) and blur from the air (2.5″ seeing). Each mask has two
+scores. Lower is better.
 
-Lower is better for both. The critical focus zone is ±59 µm.
+* **By eye:** how far out of focus the star must be, in µm, before the picture clearly
+  changes. "Clearly" means that some spot differs from the matching spot on the
+  opposite side of the star by 25 % of the pattern's brightness. The 10 pixels around
+  the star are ignored because of glare. This is a formula made for this project, not
+  a measurement with people.
+* **By software:** the smallest focus error, in µm, that a program could measure from
+  one picture of a faint star.
 
-| Mask | Close up | Software | Verdict |
+For this telescope, a star within 59 µm of perfect focus still looks sharp.
+
+### Fainter stars
+
+| Mask | By eye | By software | Comment |
 |---|---|---|---|
-| **Trifork** | **16** | 0.47 | Best overall |
-| Ten arms | 16 | 0.48 | As sensitive, but light is split ten ways |
+| **Trifork** | **16** | 0.47 | Best new design |
+| Ten arms | 16 | 0.48 | Same score, but the arms are dimmer |
 | Curved Trifork | 18 | 0.51 | No better than straight slots |
-| Fork cross | 18 | 0.48 | Close second; the Y is easier to name than a corner |
-| Y-mask (existing) | 23 | 1.22 | Its cue sits in the star's glare: 41 µm with a 16-pixel core left out |
-| Tri-Bahtinov (existing) | 28 | 0.44 | Strong, but 18 spikes to read |
-| Scissors | 29 | 0.54 | The seed of the Trifork |
-| Triangle | 31 | 0.45 | Works, but the triangle is tiny |
+| Fork cross | 18 | 0.48 | Almost as good; a Y is easier to recognize |
+| Y-mask (existing) | 23 | 1.22 | 41 if 16 pixels around the star are ignored |
+| Tri-Bahtinov (existing) | 28 | 0.44 | Good, but there are 18 lines to look at |
+| Scissors | 29 | 0.54 | The Trifork is made of three of these |
+| Triangle | 31 | 0.45 | The triangle is very small |
 | Zipper cross | 39 | 0.45 | |
 | Arcs | 44 | 0.63 | |
 | Zipper | 50 | 0.53 | |
-| Long-arm Trifork (1°) | 51 | 0.87 | For bright stars only |
-| Bahtinov, textbook (equal pitch, 20°) | 52 | 0.48 | |
-| **Bahtinov, ours** | 70 | 0.50 | The one to beat |
-| Chevron | 78 | 1.14 | Most of the movement cancels |
+| Long-arm Trifork | 51 | 0.87 | Designed for bright stars |
+| Standard Bahtinov (equal slots, 20° tilt) | 52 | 0.48 | |
+| **Our Bahtinov** | 70 | 0.50 | The mask now in use |
+| Chevron | 78 | 1.14 | The pattern hardly changes |
 | Carey (existing) | 79 | 1.16 | |
-| Seagull | over 90 | 1.18 | Too smeared |
+| Seagull | over 90 | 1.18 | Too blurry to judge |
 | 3-hole Hartmann (existing) | over 90 | 35 | |
-| Bead, Bead cross | not scored | 0.48, 0.49 | The cue is inside the excluded core |
-| Spiral, S-arcs, Sunburst | never | blind | Same upside down (rule 3) |
+| Bead on a wire | none | 0.48 | The change is inside the ignored area |
+| Bead cross | none | 0.49 | The change is inside the ignored area |
+| Spiral, S-arcs, Sunburst | none | none | Can't show the direction (see point 3 above) |
 
-## Bright stars with long arms
+### Bright stars
 
-[`field.py`](field.py) simulates what you see in practice: a blown-out core and arms
-hundreds of pixels long. [`field_score.py`](field_score.py) scores the displayed
-picture, ignoring blown-out pixels, at several exposures and stretches. Defocus (µm)
-where the picture looks lopsided, for two bright exposures and three stretches:
+On a bright star the center is overexposed and the arms are hundreds of pixels long.
+This table shows how far out of focus the star must be, in µm, before the picture
+clearly changes. Each cell has two numbers, for two exposures, the second ten times
+brighter. The columns show how strongly the faint parts of the picture were brightened
+for viewing.
 
-| Mask | nearly linear | gentle stretch | strong stretch |
+| Mask | Very little | Some | Strong |
 |---|---|---|---|
-| Bahtinov, ours | 39, 47 | 32, 36 | 45, 48 |
+| Our Bahtinov | 39, 47 | 32, 36 | 45, 48 |
 | Trifork | 34, 34 | 29, 35 | 42, 43 |
 | Tri-Bahtinov | 44, 26 | 29, 26 | 36, 41 |
-| Trifork, 1.5° tilt | 51, 63 | 54, 42 | 66, 40 |
+| Trifork with 1.5° tilt | 51, 63 | 54, 42 | 66, 40 |
 
-The level used here (0.15 of full brightness) differs from the close-up measure, so
-compare within a table, not between them. The Trifork's lead shrinks to between 3 %
-and 28 %, and the tri-Bahtinov is as good or better in most columns. The Y forms in the
-first dash of each arm, and on a bright star that dash is blown out. A smaller tilt moves the Y
-outwards. By eye that looks clearer, but it doesn't score better.
+This table uses a different definition of "clearly" (15 % of full brightness), so its
+numbers can't be compared with the table above. The Trifork is 3 to 28 % better than
+our Bahtinov here. The tri-Bahtinov is equal or better than the Trifork in most cases.
 
-**In practice:** use the Trifork with a short exposure, zoomed in, so the first ring
-of dashes isn't white.
+**To get the most from a Trifork,** use a short exposure and zoom in, so that the
+bright dashes next to the star are not overexposed.
 
-## How the design evolved
+## How the design was found
 
-1. **Write down the rules.** Seeing each slot as one sliding line gave a way to
-   invent masks on purpose.
-2. **First round.** One picture per idea, below.
-3. **Ask an optimizer.** [`optimize.py`](optimize.py) changes a free-form mask step by
-   step to shrink the software error. From eight starting points it reached 0.40 to
-   0.44 µm, against 0.50 for our Bahtinov. So no mask will be dramatically better for
-   software, and the search turned to what the eye can see. It also invented a trick of
-   its own: leave half the mask open, so the star becomes a bead that should sit on a
-   wire.
+1. I simulated a first set of ideas, all shown below.
+2. I let a computer search for the best mask for software, starting from eight
+   different masks. The error went down from 0.50 µm (our Bahtinov) to between 0.40
+   and 0.44 µm. That is a small gain, so I looked for masks that are easier to read by
+   eye instead. Each row below is labelled with the mask the search started from.
 
-   Each row is labelled with its starting point.
+   ![Masks found by the computer search](out/optimizer.png)
+3. The Scissors mask looked promising. When the focus is off, its two lines join at
+   one end and spread apart at the other. That is easier to notice than a line that
+   moves slightly.
+4. Three Scissors, turned by 60° from each other, became the Trifork. I tried slot tilts from
+   1.5° to 8°. Tilts of 3.5° and 4° worked best.
+5. I simulated bright stars with long arms, and found that the Trifork's advantage is
+   small there.
 
-   ![Optimizer results](out/optimizer.png)
-4. **Scissors stood out.** One end of its spike closes while the other opens, which
-   is a change of shape, not a small shift.
-5. **Three scissors at 60° made the Trifork.** With six wedges tilted in turn, the
-   closing ends form a Y. Tilts from 1.5° to 8° were tried; 3.5° and 4° came out best.
-6. **Full arms.** Simulating bright stars showed the limit above.
+## All the new designs
 
-## The ideas
+Each picture shows the mask, then the star from −100 µm to +100 µm out of focus.
 
-Each strip runs from −100 to +100 µm at the same exposure.
+**Trifork.** Six sections, with slots tilted 3.5° left and right in turn.
+![](out/trifork.png)
 
-**Zipper.** Two pitches, one spike. The left half lights diffraction orders 1, 3, 5
-and the right half fills the gap at 2. In focus the dashes line up.
-![](out/zipper.png)
+**Long-arm Trifork.** The same with a 1° tilt, so the lines stay close together further
+from the star.
+![](out/longfork.png)
 
-**Zipper cross.** Two zippers at right angles.
-![](out/zipper_cross.png)
+**Ten arms.** The same with ten sections.
+![](out/ten_arms.png)
 
-**Arcs.** All slots are arcs of radius ρ. The spike pinches at one point, which slides
-along it by `d·ρ/f`, about ten times faster than a Bahtinov spike moves. The pinch is
-long and soft, which cancels the gain. Curved gratings like this are known from
-[multi-plane imaging](https://www.doi.org/10.1364/AO.38.006692).
-![](out/arc.png)
+**Curved Trifork.** The same with curved slots.
+![](out/trifork_arcs.png)
 
-**Scissors.** Two gratings tilted ±3°.
+**Scissors.** Two halves, with slots tilted 3° in opposite directions.
 ![](out/scissors.png)
 
-**Fork cross.** Two scissors at right angles.
+**Fork cross.** Two Scissors, one vertical and one horizontal.
 ![](out/fork_cross.png)
 
-**Triangle.** Three sectors with radial slots.
+**Zipper.** The left half has wide slots and the right half has narrow ones. Both draw
+dashes on the same line. Out of focus, the dashes no longer line up.
+![](out/zipper.png)
+
+**Zipper cross.** Two Zippers, one vertical and one horizontal.
+![](out/zipper_cross.png)
+
+**Arcs.** All slots are curved. Out of focus, the line gets thinner on one side of the
+star and wider on the other. Curved slots like these are also used to
+[photograph several distances at once](https://www.doi.org/10.1364/AO.38.006692).
+![](out/arc.png)
+
+**Triangle.** Three sections. Out of focus, the three lines form a small triangle.
 ![](out/triangle.png)
 
 **Chevron.** V-shaped slots.
 ![](out/chevron.png)
 
-**Seagull.** Slots that fan out, so the spike bends into a V.
+**Seagull.** Slots that spread out like a fan.
 ![](out/seagull.png)
 
-**Bead on a wire, and Bead cross.** From the optimizer.
+**Bead on a wire.** Half slots, half open. In focus, the star sits on the line. This
+idea came from the computer search.
 ![](out/bead.png)
+
+**Bead cross.** The same with two lines.
 ![](out/bead_cross.png)
 
-**Spiral, S-arcs, Sunburst.** Blind: −100 and +100 µm look the same.
+**Spiral, S-arcs and Sunburst.** These don't work: the pictures for −100 µm and
++100 µm are the same.
 ![](out/spiral.png)
 ![](out/arc_s.png)
 ![](out/sunburst.png)
 
-**Ten arms, Curved Trifork and Long-arm Trifork.** Variations on the winner.
-![](out/ten_arms.png)
-![](out/trifork_arcs.png)
-![](out/longfork.png)
-
-**Trifork.**
-![](out/trifork.png)
-
-**Existing masks, for comparison.** Bahtinov, Carey, Y-mask, tri-Bahtinov, Hartmann.
+**Existing masks, for comparison:** Bahtinov, Carey, Y-mask, tri-Bahtinov and Hartmann.
 ![](out/known_bahtinov.png)
 ![](out/known_carey.png)
 ![](out/known_ymask.png)
 ![](out/known_tri_bahtinov.png)
 ![](out/known_hartmann3.png)
 
-## Stress tests
+## Other tests
 
-From [`stress.py`](stress.py), with a program reading the close-up pattern:
+The first five rows show how wrong the focus reading gets when software reads the
+pattern. Zero is best. The telescope flaws are each 0.03 waves, which is small.
 
-| | Bahtinov, ours | Trifork | Tri-Bahtinov |
+| Cause of the error | Our Bahtinov | Trifork | Tri-Bahtinov |
 |---|---|---|---|
-| False reading from 0.03 waves of astigmatism | 8.5 µm | 0.0 | 0.0 |
-| ... of coma | 3.8 µm | 0.0 | 0.0 |
-| ... of trefoil | 4.6 µm | 0.9 µm | 2.3 µm |
-| ... of spherical aberration | 4.6 µm | 3.2 µm | 5.0 µm |
-| Scatter from one instant of turbulence, beyond the air's own defocus | 12.3 µm | 2.7 µm | 3.3 µm |
-| Error on a very faint star (10,000 photons) | 10.8 µm | 11.6 µm | 11.9 µm |
+| Telescope flaw: astigmatism | 8.5 µm | 0.0 µm | 0.0 µm |
+| Telescope flaw: coma | 3.8 µm | 0.0 µm | 0.0 µm |
+| Telescope flaw: trefoil | 4.6 µm | 0.9 µm | 2.3 µm |
+| Telescope flaw: spherical aberration | 4.6 µm | 3.2 µm | 5.0 µm |
+| Moving air, not counting its real effect on focus | 12.3 µm | 2.7 µm | 3.3 µm |
+| Very faint star | 10.8 µm | 11.6 µm | 11.9 µm |
 
-* The air's own defocus (about 30 µm in a single instant) affects every mask, so total
-  scatter in one instant only drops from 33 to 31 µm. Expose for a second or more.
-* The Trifork doesn't help software on faint stars.
-* **Far from focus it gets confusing.** Beyond about 300 µm the closed arms open again.
-  The Bahtinov stays readable there, so get close first.
+* **Moving air also changes the real focus,** by about 30 µm from moment to moment.
+  This affects every mask equally. Exposures of a second or more average it out.
+* **More than about 300 µm out of focus, the Trifork is confusing,** because the joined
+  lines separate again. The Bahtinov still works there. Get close to focus first.
 
-![Far from focus](out/far.png)
+![Stars far out of focus](out/far.png)
 
-As a small check, Claude read 12 random close-up frames per mask without knowing the
-answers, at 15, 25 and 40 µm. It got 12 of 12 right with the Trifork and 9 of 12 with
-the Bahtinov, whose three misses were all at 15 µm. That isn't a test with people. The blind test
-on the web page is.
+Claude also looked at 12 simulated fainter stars per mask without knowing the answers, and named
+the direction correctly for 12 of 12 with the Trifork and 9 of 12 with the Bahtinov.
+This is not a test with people.
 
-## Is it new?
+## Is the Trifork new?
 
-Web searches turned up no mask that closes alternate arms. The nearest relative is
-the tri-Bahtinov, which also has three-fold symmetry but puts three lines on each axis
-and is read like three separate Bahtinovs. The searches weren't a patent search, and
-some pages couldn't be opened, so treat "new" as "not found".
+I found no other mask that works this way. The most similar is the tri-Bahtinov, which
+is also divided into three matching parts but is read like three separate Bahtinov masks. I
+searched the web, not patents, and some pages didn't open, so it may exist somewhere.
 
 ## Files
 
-| File | Use |
+| File | What it is |
 |---|---|
-| `trifork/trifork_cap_print.stl`, `.step` | The Trifork as a cap, with the same felt-lined collar as the main mask. |
-| `trifork/trifork_dustcap_cnc.dxf` | The same slots for the AP dust cap. |
-| `trifork_cad.py` | Builds those files: `uv run experimental/trifork_cad.py` |
-| `masks.py`, `bench.py`, `score.py` | Every mask, the bench and the table above. |
-| `field.py`, `field_score.py` | The bright-star view and its scores. |
-| `stress.py`, `optimize.py` | Stress tests and the optimizer (which also needs `jax`). |
-| `figures.py`, `site/` | The pictures and the web page. `site/sim.js` is the same simulation on the graphics card. For seven masks, its pictures match `bench.py` to within 0.1 % of the star's peak (1.3 % for the Zipper). |
+| `trifork/trifork_cap_print.stl`, `.step` | The Trifork as a printable cap. It fits the telescope like the main mask. |
+| `trifork/trifork_dustcap_cnc.dxf` | The Trifork slots for cutting into the AP dust cap. |
+| `trifork_cad.py` | Makes those files: `uv run experimental/trifork_cad.py` |
+| `masks.py` | The slot pattern of every mask. |
+| `bench.py`, `score.py` | The simulation and scores for fainter stars. |
+| `field.py`, `field_score.py` | The simulation and scores for bright stars. |
+| `stress.py` | The other tests. |
+| `optimize.py` | The computer search. |
+| `figures.py` | Makes the pictures on this page. |
+| `site/` | The web pages. `sim.js` is the live simulation. I compared it with `bench.py` for seven masks: the largest difference was 0.1 % of the star's brightness for six of them, and 1.3 % for the Zipper. |
 
-The cap has a small engraved triangle on the front rim. Always fit it the same way
-round: turning the mask by 60° swaps the two Ys.
+The cap has a small triangle engraved on the front. Put the cap on with the triangle in
+the same place every time. If you turn the cap by 60°, the Y points the opposite way.
 
-Run a script with, for example, `uv run experimental/score.py trifork bahtinov`, or
-`uv run --with jax experimental/optimize.py bahtinov 350 mask.npy`.
+Example: `uv run experimental/score.py trifork bahtinov`. The search also needs
+`jax`: `uv run --with jax experimental/optimize.py bahtinov 350 mask.npy`.
