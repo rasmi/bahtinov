@@ -37,6 +37,11 @@ A real star field through the finished mask on the Stowaway:
 
 ![Real star field through the finished mask](examples/star_64125.png)
 
+Fitting the bright star's spikes puts the centre spike within about 0.1 pixel of the
+X crossing, so this frame is in focus:
+
+![Spike fit for the real star](examples/star_64125_fit.png)
+
 ## Files (`output/stowaway92/`)
 
 | File | Use |
@@ -65,6 +70,19 @@ DESIGN.md for the full table.
 * **CNC:** cut 2.7 mm deep through the dust cap's 2.5 mm face. The puck is 113.7 × 15.0 mm.
 * **Focus sensitivity:** the centre spike moves about 7.5 µm per 100 µm of
   defocus (simulated). The critical focus zone at f/6.65 is ±59 µm.
+
+## Measure focus from a photo
+
+```
+pip install -r generator/requirements.txt
+python generator/focus_offset.py star.png --pixel-um 3.76 --plot fit.png
+```
+
+This fits a line to each spike of the brightest star and prints how far the
+centre spike is from the X crossing, in pixels and as microns of defocus. Set
+`--pixel-um` to your camera's pixel size. Use an unresized frame (PNG, TIFF,
+JPEG, or FITS with astropy). A saturated core is fine. To use another star, add
+`--star X,Y`. DESIGN.md section 3.5 covers accuracy and limits.
 
 ## Rebuild or customise
 

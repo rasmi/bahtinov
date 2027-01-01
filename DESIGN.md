@@ -127,6 +127,49 @@ separated from the centre spike near the star.
 camera is oriented, so judge by symmetry: the centre spike is centred in the X
 at focus.
 
+### 3.5 Measuring focus from a photo
+
+`generator/focus_offset.py` measures the offset in section 3.3 from a real
+frame. It finds the three spikes, takes the spike's centre in 8-pixel steps on
+both sides of the star, and fits a straight line to each. Saturated pixels and
+the dark gaps between diffraction orders are skipped. The distance from the
+centre line to the X crossing is then converted to defocus with the formula in
+section 3.3.
+
+**Accuracy.** `generator/tools/check_focus_offset.py` runs it on simulated
+8-bit frames with a saturated core, noise and a rotated camera. At 0, 30 and
+100 µm of defocus the offset came back within 0.05 px of the true value, and at
+300 µm within 0.2 px. On the real frame below, fitting different stretches of
+the spikes moved the answer by about 0.1 px, so the tool never claims better
+than that. At 3.76 µm per pixel, 0.1 px is about 5 µm of defocus.
+
+**First real frame** (`examples/star_64125.png`, pixels unedited, metadata
+removed):
+
+| star | offset | defocus at 4.6 µm per pixel |
+|---|---|---|
+| bright star, core saturated | 0.02 ± 0.10 px | 1 ± 6 µm |
+| fainter star near (1387, 1123) | 0.21 ± 0.18 px | 13 ± 11 µm |
+
+Both are well inside the ±59 µm critical focus zone, so the frame is in focus.
+
+The X spikes sit at 17.99° and 17.95° from the centre spike; the design is 18°.
+
+The camera's pixel size isn't recorded. It doesn't change the verdict, but it
+probably isn't the 3.76 µm in the config. The first diffraction order should
+land 180 × wavelength from the star, and on the fainter stars it spans about
+15.5 to 28 px. At 3.76 µm that would be 325–585 nm light, which isn't a
+plausible band. At about 4.6 µm it is 400–720 nm, ordinary visible light. So
+the camera either has larger pixels or the frame was resized.
+
+**Limits.**
+
+* The sign says which side the centre spike is on, not which way to turn the
+  focuser. That depends on how the camera and mask are turned. Move the focuser
+  a little, measure again, and keep going if the offset shrank.
+* Faint stars only show the first few diffraction orders. If the spikes aren't
+  clear beyond about 60 px from the star, the tool says so instead of guessing.
+
 ## 4. Mechanical design: a cap, no screws
 
 Both versions are caps. They slide onto the dew shield like the dust cap does,
