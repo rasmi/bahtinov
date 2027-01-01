@@ -33,6 +33,10 @@ outside:
 
 ![Simulated focus series](output/stowaway92/sim_focus_series.png)
 
+A real star field through the finished mask on the Stowaway:
+
+![Real star field through the finished mask](examples/star_64125.png)
+
 ## Files (`output/stowaway92/`)
 
 | File | Use |
