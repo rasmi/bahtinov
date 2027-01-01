@@ -18,7 +18,7 @@ bool fork(vec2 p, float n, float tilt, float pitch) {
   for (float j = 0.; j < n; j++) {
     float a = 2. * PI / n * j, s = mod(j, 2.) < .5 ? 1. : -1.;
     float u = cos(a) * p.x + sin(a) * p.y, v = -sin(a) * p.x + cos(a) * p.y;
-    if (u * sin(PI / n) - abs(v) * cos(PI / n) > .65) return grating(vec2(u, v), s * tilt, pitch);
+    if (u * sin(PI / n) - abs(v) * cos(PI / n) > (n < 3. ? 1.3 : .65)) return grating(vec2(u, v), s * tilt, pitch);
   }
   return false;
 }

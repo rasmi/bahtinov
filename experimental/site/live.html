@@ -6,91 +6,107 @@
 <title>Live focus mask simulator</title>
 <meta name="description" content="Change a telescope focusing mask and see the star image it makes, simulated live on your graphics card.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;750&display=swap">
+<link rel="stylesheet" href="style.css">
 <style>
-:root{color-scheme:dark;--bg:#0a0808;--panel:#181112;--ink:#f6efec;--soft:#b9a9a5;--red:#ff5d4d;--line:#3a2a2a}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
-main{max-width:1180px;margin-inline:auto;padding:clamp(20px,3vw,40px) 16px}
-h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05;font-weight:750;margin:0 0 8px}
-p{max-width:68ch;margin:0 0 14px}a{color:var(--ink);text-underline-offset:3px}
-canvas{display:block;width:100%;background:#000;border-radius:6px}
-button,select{font:600 16px Archivo,system-ui,sans-serif;min-height:46px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 14px}
-button{cursor:pointer}[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main{max-width:1212px;margin-inline:auto;padding:clamp(20px,3vw,40px) 16px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2vw,24px)}
 .pair select{width:100%;margin-bottom:8px;padding:0 8px}
 .own{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:14px;align-items:start;margin-top:10px}
-.own canvas{border-radius:50%}
-.focus{position:sticky;bottom:0;background:var(--bg);border-block:1px solid var(--line);padding:10px 0;margin-block:16px;z-index:1}
+.own canvas{border-radius:50%}.own button{min-height:40px;padding:4px 12px;font-size:15px}
+.dial{border-block:1px solid var(--line);padding:10px 0;margin-block:16px}
 .sky{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:6px 28px}
 label{display:block;font-weight:600}label span{display:flex;justify-content:space-between;gap:10px}label b{color:var(--red);font-weight:600}
-input[type=range]{width:100%;height:40px;accent-color:var(--red);display:block}
-.sky select{width:100%}.check{display:flex;align-items:center;gap:10px;min-height:46px}.check input{width:22px;height:22px;accent-color:var(--red)}
+input[type=range]{height:40px}
+.sky select{width:100%}.check{display:flex;align-items:center;gap:10px;min-height:46px}
 #state{color:var(--soft);min-height:1.5em}
 @media(max-width:620px){.own{grid-template-columns:minmax(0,1fr)}.own canvas{width:96px;grid-row:1}}
 </style>
 </head>
 <body>
+<nav aria-label="Pages"><a href="./">Compare</a><a href="blind.html">Blind test</a><a href="live.html" aria-current="page">Live simulator</a></nav>
 <main>
 <h1>Live mask simulator</h1>
-<p>Change a mask and see what a star would look like through it. Your graphics card calculates each picture, for a 92 mm f/6.65 telescope. After a change, the picture needs a moment to become smooth. <a href="./">Back to the comparison and blind test</a></p>
+<p>Change a mask and see what a star would look like through it. Your graphics card calculates each picture, for a 92 mm f/6.65 telescope. After a change, the picture needs a moment to become smooth. The address of this page changes with the sliders of both masks, so you can copy it to share or keep a design.</p>
 <div class="row" role="group" aria-label="View"><button id="bright" aria-pressed="true">Bright star, whole pattern</button><button id="faint" aria-pressed="false">Fainter star, center only</button><button id="sweep" aria-pressed="false">Animate the focus</button></div>
 <div class="pair" id="pair"></div>
-<div class="focus"><label for="z"><span>Focus <b id="zv"></b></span></label><input id="z" type="range" min="-300" max="300" step="5" value="60"></div>
+<div class="dial"><label for="z"><span>Focus <b id="zv"></b></span></label><input id="z" type="range" min="-300" max="300" step="5" value="60"></div>
 <div class="sky" id="sky"></div>
 <p id="state" role="status"></p>
 </main>
+<script src="masks.js"></script>
+<script src="common.js"></script>
 <script type="module">
 import {Sim, response} from "./sim.js";
 const $ = id => document.getElementById(id);
-// name, number in sim.js, sliders: [label, unit, min, max, step, start]
-const TILT = (v, max = 30) => ["Tilt", "°", 0, max, .25, v], PITCH = v => ["Slot width", " mm", .6, 4, .025, v];
-const TYPES = [
-  ["Bahtinov", 0, [TILT(18), PITCH(1.7), ["Width of the tilted slots, compared with the others", "", .4, 1.2, .05, .75]]],
-  ["Trifork", 1, [TILT(3.5, 12), PITCH(1.275), ["Number of arms", "", 2, 14, 4, 6]]],
-  ["Long-arm Trifork", 1, [TILT(1, 12), PITCH(1.275), ["Number of arms", "", 2, 14, 4, 6]]],
-  ["tri-Bahtinov", 3, [TILT(18), PITCH(1.7)]],
-  ["Fork cross", 2, [TILT(3, 12), PITCH(1.275)]],
-  ["Zipper", 4, [null, ["Slot width, left half", " mm", .8, 5, .05, 2.55]]],
-  ["Arcs", 5, [["Slot radius", " mm", 100, 2000, 20, 600], PITCH(1.7)]],
-  ["Bead on a wire", 6, [null, PITCH(1.7)]],
-  ["No mask", 7, []]];
+// The kinds of mask that sim.js can draw. kind: its number in sim.js. Each slider: which of
+// the mask's settings in sim.js (k) it changes, label, unit, min, max, step.
+const TILT = (max = 30) => [0, "Tilt", "°", 0, max, .25], PITCH = [1, "Slot width", " mm", .6, 4, .025];
+const FAMILIES = {
+  bahtinov: {kind: 0, sliders: [TILT(), PITCH, [2, "Width of the tilted slots, compared with the others", "", .4, 1.2, .05]]},
+  fork: {kind: 1, sliders: [TILT(12), PITCH, [2, "Number of arms", "", 2, 14, 4]]},
+  fork_cross: {kind: 2, sliders: [TILT(12), PITCH]},
+  tri_bahtinov: {kind: 3, sliders: [TILT(), PITCH]},
+  zipper: {kind: 4, sliders: [[1, "Slot width, left half", " mm", .8, 5, .05]]},
+  arcs: {kind: 5, sliders: [[0, "Slot radius", " mm", 100, 2000, 20], PITCH]},
+  bead: {kind: 6, sliders: [PITCH]},
+  none: {kind: 7, sliders: []}};
+// The masks to choose from: every mask in masks.js with a "live" line. start: its original design.
+const TYPES = Object.fromEntries([...MASKS.filter(m => m.live), {id: "none", name: "No mask", live: ["none"]}].map(m =>
+  [m.id, {name: m.name, ...FAMILIES[m.live[0]], start: m.live.slice(1)}]));
 const LIGHTS = {"Luminance (400–700 nm)": [400, 700], "Red (600–690 nm)": [600, 690], "Green (500–580 nm)": [500, 580], "Blue (410–500 nm)": [410, 500], "H-alpha (7 nm)": [652.8, 659.8], "OIII (7 nm)": [497.2, 504.2]};
 const SKY = [["light", "Star brightness", 6, 10, .1, 8.6, v => v < 7 ? "faint" : v < 8.2 ? "medium" : v < 9.2 ? "bright" : "very bright"], ["seeing", "Blur from the air (seeing)", 1, 6, .1, 2.5, v => `${(+v).toFixed(1)}″`],
   ["stretch", "Brightening of faint parts (stretch)", .3, 3, .1, 2.3, v => v < .7 ? "very little" : v < 1.7 ? "some" : "strong"], ["span", "Area shown", 60, 480, 4, 400, v => `${v} pixels wide`]];
 const range = (id, name, lo, hi, step, v) => `<label for="${id}"><span>${name} <b id="${id}-v"></b></span></label><input id="${id}" type="range" min="${lo}" max="${hi}" step="${step}" value="${v}">`;
 
-$("pair").innerHTML = [0, 1].map(i => `<div><select id="m${i}" aria-label="Mask ${i + 1}">${TYPES.map((t, n) => `<option value="${n}">${t[0]}</option>`).join("")}</select><canvas id="c${i}" width="800" height="800"></canvas><div class="own"><div id="o${i}"></div><canvas id="s${i}" width="240" height="240"></canvas></div></div>`).join("");
+$("pair").innerHTML = [0, 1].map(i => `<div><select id="m${i}" aria-label="Mask ${i + 1}">${Object.entries(TYPES).map(([id, t]) => `<option value="${id}">${t.name}</option>`).join("")}</select><canvas id="c${i}" width="800" height="800"></canvas><div class="own"><div id="o${i}"></div><canvas id="s${i}" width="240" height="240"></canvas></div></div>`).join("");
 $("sky").innerHTML = SKY.map(([id, n, a, b, s, v]) => `<div>${range(id, n, a, b, s, v)}</div>`).join("") +
   `<div><label for="color">Filter</label><select id="color">${Object.keys(LIGHTS).map(k => `<option>${k}</option>`).join("")}</select></div><label class="check"><input type="checkbox" id="noisy" checked>Camera noise</label>`;
-$("m0").value = 0; $("m1").value = 1;
+
+// The address holds both masks: ?left=trifork is the original design, and
+// ?left=trifork:4,1.275,6 has the sliders at 4, 1.275 and 6. Also &z=40 and &view=faint.
+const q = new URLSearchParams(location.search), at = [null, null];
+["known_bahtinov", "trifork"].forEach((id, i) => { const [want, set] = (q.get(["left", "right"][i]) || "").split(":"), ok = Object.hasOwn(TYPES, want);
+  $("m" + i).value = ok ? want : id; if (ok && set) at[i] = set.split(",").map(Number); });
+if (q.has("z")) $("z").value = +q.get("z") || 0;
+lastComparison.link();
 
 let sim, acc, optics = 1, display = 1, sweeping = false, glow = .015;
 const fail = e => { $("state").textContent = `The live simulation can't run here. ${e.message} The comparison page works without it.`; };
-const mask = i => { const t = TYPES[$("m" + i).value], k = [0, 0, 0, 0]; t[2].forEach((s, j) => { if (s) k[j] = +$(`k${i}${j}`).value; }); k[1] *= 2; return {kind: t[1], k}; };
+const mask = i => { const t = TYPES[$("m" + i).value], k = [0, 0, 0, 0]; t.sliders.forEach((s, j) => { k[s[0]] = +$(`k${i}${j}`).value; }); k[1] *= 2; return {kind: t.kind, k}; };
 const words = () => {
   const z = +$("z").value; $("zv").textContent = z ? `${z > 0 ? "+" : "−"}${Math.abs(z)} µm` : "in focus";
   for (const [id, , , , , , f] of SKY) $(id + "-v").textContent = f($(id).value);
-  for (const i of [0, 1]) TYPES[$("m" + i).value][2].forEach((s, j) => { if (s) $(`k${i}${j}-v`).textContent = $(`k${i}${j}`).value + s[1]; });
+  for (const i of [0, 1]) TYPES[$("m" + i).value].sliders.forEach((s, j) => { $(`k${i}${j}-v`).textContent = $(`k${i}${j}`).value + s[2]; });
+  for (const i of [0, 1]) if ($("r" + i)) $("r" + i).disabled = !changed(i);
+};
+const now = i => TYPES[$("m" + i).value].sliders.map((s, j) => +$(`k${i}${j}`).value);
+const changed = i => now(i).join() !== TYPES[$("m" + i).value].start.join();
+const keep = () => {
+  const p = [0, 1].map(i => `${["left", "right"][i]}=${$("m" + i).value}${changed(i) ? ":" + now(i) : ""}`);
+  p.push("z=" + $("z").value); if (!glow) p.push("view=faint"); if (q.has("pairs")) p.push("pairs=" + encodeURIComponent(q.get("pairs")));
+  try { history.replaceState(null, "", location.pathname + "?" + p.join("&")); } catch {}
 };
 const optic = () => { optics++; words(); wake(); }, shown = () => { display++; words(); wake(); };
-const own = i => { $("o" + i).innerHTML = TYPES[$("m" + i).value][2].map((s, j) => s ? range(`k${i}${j}`, s[0], ...s.slice(2)) : "").join("");
-  for (const e of $("o" + i).querySelectorAll("input")) e.oninput = optic; };
-for (const i of [0, 1]) { own(i); $("m" + i).onchange = () => { own(i); optic(); }; }
-$("z").oninput = () => { stop(); optic(); }; $("color").onchange = optic; $("noisy").onchange = shown;
+const own = (i, set) => { const t = TYPES[$("m" + i).value];
+  $("o" + i).innerHTML = t.sliders.map((s, j) => range(`k${i}${j}`, s[1], ...s.slice(3), set?.[j] || set?.[j] === 0 ? set[j] : t.start[j])).join("") + (t.sliders.length ? `<button id="r${i}">Reset to the original design</button>` : "");
+  for (const e of $("o" + i).querySelectorAll("input")) { e.oninput = optic; e.onchange = keep; }
+  if ($("r" + i)) $("r" + i).onclick = () => { t.start.forEach((v, j) => { $(`k${i}${j}`).value = v; }); optic(); keep(); $("m" + i).focus(); }; };
+for (const i of [0, 1]) { own(i, at[i]); $("m" + i).onchange = () => { own(i); optic(); keep(); }; }
+$("z").oninput = () => { stop(); optic(); }; $("z").onchange = keep; $("color").onchange = optic; $("noisy").onchange = shown;
 for (const [id] of SKY) $(id).oninput = shown;
 const preset = (b, v) => { $("bright").setAttribute("aria-pressed", b); $("faint").setAttribute("aria-pressed", !b); glow = b ? .015 : 0;
-  for (const k in v) $(k).value = v[k]; shown(); };
-$("bright").onclick = () => preset(true, {light: 8.6, stretch: 2.3, span: 400}); $("faint").onclick = () => preset(false, {light: 6.2, stretch: 1.2, span: 96});
+  for (const k in v) $(k).value = v[k]; shown(); keep(); };
+$("bright").onclick = () => preset(true, {light: 8.6, stretch: 2.3, span: 400});
+$("faint").onclick = () => preset(false, {light: 6.2, stretch: 1.2, span: 96});
 const stop = () => { sweeping = false; $("sweep").setAttribute("aria-pressed", false); };
-$("sweep").onclick = () => { if (sweeping) return stop(); sweeping = true; t0 = performance.now(); $("sweep").setAttribute("aria-pressed", true); wake(); };
+$("sweep").onclick = () => { if (sweeping) { stop(); return keep(); } sweeping = true; t0 = performance.now(); $("sweep").setAttribute("aria-pressed", true); wake(); };
 
 // Work in short batches and wait for the card between them, so the page stays responsive.
 const frame = () => new Promise(r => requestAnimationFrame(r));
 const settle = async () => { const g = sim.g, f = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); g.flush();
   for (;;) { await frame(); const s = g.clientWaitSync(f, 0, 0); if (s !== g.TIMEOUT_EXPIRED) break; } g.deleteSync(f); };
-const GOLD = 0.6180339887498949, FULL = +new URLSearchParams(location.search).get("pairs") || 72;   // pairs of wavelengths in a finished picture; ?pairs=8 for slow machines
+const GOLD = 0.6180339887498949, FULL = +q.get("pairs") || 72;   // pairs of wavelengths in a finished picture; ?pairs=8 for slow machines
 let busy = false, batch = 2, t0 = 0;
 const wake = () => { if (sim && !busy) loop().catch(fail).finally(() => busy = false); };
 const loop = async () => {
@@ -124,6 +140,7 @@ const loop = async () => {
 };
 const FIRST = () => batch < 2 ? 4 : 12;
 words();
+if (q.get("view") === "faint") $("faint").click();
 try { sim = new Sim(); acc = [sim.begin(), sim.begin()]; sim.canvas.addEventListener("webglcontextlost", () => fail(Error("The graphics card stopped responding. Reload the page to try again."))); window.ready = true; wake(); } catch (e) { fail(e); }
 </script>
 </body>

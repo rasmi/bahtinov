@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blind test of focusing masks</title>
+<meta name="description" content="Look at simulated stars through telescope focusing masks and say in which direction each one is out of focus.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;750&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+main,footer{max-width:1212px;margin-inline:auto;padding:clamp(20px,3vw,40px) 16px}
+footer{padding-top:0}
+.starts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.arena{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(14px,3vw,36px);align-items:start;margin-top:18px}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.keys button{height:auto;padding:10px;text-align:left}
+.keys canvas{margin-bottom:8px}
+#say{min-height:3.2em;font-weight:600;margin-top:12px}
+.bars{display:grid;grid-template-columns:9em minmax(0,1fr) 5em;gap:8px 12px;align-items:center;max-width:700px;margin-block:16px}
+.bars i{display:block;height:20px;border-radius:3px;background:var(--soft)}.bars i.n{background:var(--red)}
+.bars h2{grid-column:1/-1;margin:8px 0 0;font-size:18px}
+@media(max-width:620px){.arena{grid-template-columns:minmax(0,1fr)}.bars{grid-template-columns:6em minmax(0,1fr) 4.4em}}
+</style>
+</head>
+<body>
+<nav aria-label="Pages"><a href="./">Compare</a><a href="blind.html" aria-current="page">Blind test</a><a href="live.html">Live simulator</a></nav>
+<main>
+<h1>Blind test</h1>
+<p>A star can be out of focus in two directions: the camera is too close to the telescope, or too far from it. This test calls them A and B. For each star, choose the direction you think it is. If you can't tell, guess. The stars come in random order, and you see the answer after each one.</p>
+<div class="starts" id="starts"></div>
+<div class="arena" id="arena" hidden>
+<div><canvas id="ct" width="800" height="800" role="img" aria-label="The star to judge"></canvas></div>
+<div><p id="count"></p>
+<p>Which example does it look more like? Both examples are 100 µm out of focus.</p>
+<div class="keys"><button id="a"><canvas id="ka" width="288" height="288"></canvas>Direction A (← key)</button><button id="b"><canvas id="kb" width="288" height="288"></canvas>Direction B (→ key)</button></div>
+<div id="say" role="status"></div></div>
+</div>
+<div id="result" hidden>
+<div class="bars" id="bars"></div>
+<p id="verdict" role="status"></p>
+<p><button id="copy">Copy my results</button> <button id="again">Repeat the test</button></p>
+</div>
+</main>
+<footer>
+<p>Everything on this page is simulated. The new masks have not been tested on a real star. Your test results are not sent anywhere.</p>
+</footer>
+
+<script src="masks.js"></script>
+<script src="common.js"></script>
+<script>
+{
+// To add a mask to a test, add its id from masks.js to "masks". To add a test, add an entry:
+// it gets its own button. "view" is full (bright star) or inner (fainter star). "sizes" is
+// how far out of focus the stars are, in um: multiples of 20 for full and of 10 for inner,
+// up to 200. "reps" is how many stars each mask gets for each size.
+const TESTS = [
+  {name: "bright stars", view: "full", masks: ["known_bahtinov", "trifork", "longfork"], sizes: [20, 40, 60, 80], reps: 3},
+  {name: "fainter stars", view: "inner", masks: ["known_bahtinov", "trifork"], sizes: [10, 20, 30, 50], reps: 4}];
+
+const $ = id => document.getElementById(id);
+const label = id => maskById[id].short || maskById[id].name;
+$("starts").innerHTML = TESTS.map((t, i) => `<button class="go" data-t="${i}">Test with ${t.name} (${t.masks.length * t.sizes.length * t.reps})</button>`).join("");
+lastComparison.link();
+
+let test, trials = [], at = 0, busy = false, text = "";
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const next = () => {
+  const t = trials[at];
+  $("count").textContent = `Star ${at + 1} of ${trials.length}: ${label(t.mask)}`;
+  draw($("ka"), test.view, t.mask, -100); draw($("kb"), test.view, t.mask, 100);
+  draw($("ct"), test.view, t.mask, t.z, Math.random() * 6 - 3, Math.random() * 6 - 3, 14);
+  busy = false;
+};
+let run = 0;
+const begin = async k => {
+  const mine = ++run; busy = true; test = k; $("copy").textContent = "Copy my results";
+  await Promise.all(test.masks.map(m => load(test.view, m)));
+  if (mine !== run) return;
+  trials = shuffle(test.masks.flatMap(mask => test.sizes.flatMap(size =>
+    Array.from({length: test.reps}, () => ({mask, size, z: size * (Math.random() < .5 ? -1 : 1)})))));
+  at = 0; $("say").textContent = ""; $("result").hidden = true; $("arena").hidden = false; next();
+  $("arena").scrollIntoView({block: "nearest"});
+};
+const answer = side => {
+  if (busy || $("arena").hidden) return; busy = true;
+  const t = trials[at], mine = run; t.ok = Math.sign(t.z) === side;
+  $("say").textContent = `${t.ok ? "Right." : "Wrong."} It was ${t.size} µm out of focus, in direction ${t.z < 0 ? "A" : "B"}.`;
+  setTimeout(() => { if (mine !== run) return; if (++at < trials.length) next(); else finish(); }, 900);
+};
+const finish = () => {
+  $("arena").hidden = true; $("result").hidden = false;
+  const n = f => { const a = trials.filter(f); return [a.filter(t => t.ok).length, a.length]; };
+  const tot = test.masks.map(m => n(t => t.mask === m));
+  $("bars").innerHTML = test.sizes.map(s => `<h2>${s} µm out of focus</h2>` + test.masks.map((m, i) => { const [k, c] = n(t => t.mask === m && t.size === s);
+    return `<span>${label(m)}</span><i class="${i ? "n" : ""}" style="width:${Math.max(1, 100 * k / c)}%"></i><span>${k} of ${c}</span>`; }).join("")).join("");
+  $("verdict").textContent = `Overall on ${test.name}: ${test.masks.map((m, i) => `${label(m)} ${tot[i][0]} of ${tot[i][1]}`).join(", ")}. Someone guessing would get about half right. With this few stars, a difference of two or three can be luck, so repeat the test a few times.`;
+  text = `Blind test, ${test.name}\n` + test.masks.map((m, i) => `${label(m)}: ${tot[i][0]}/${tot[i][1]} (` + test.sizes.map(s => `${s} um ${n(t => t.mask === m && t.size === s).join("/")}`).join(", ") + ")").join("\n");
+};
+for (const b of $("starts").children) b.onclick = () => begin(TESTS[b.dataset.t]);
+$("again").onclick = () => begin(test);
+$("a").onclick = () => answer(-1); $("b").onclick = () => answer(1);
+$("copy").onclick = () => navigator.clipboard.writeText(text).then(() => $("copy").textContent = "Copied", () => $("copy").textContent = text);
+addEventListener("keydown", e => { if ($("arena").hidden) return;
+  if (e.key === "ArrowLeft") { e.preventDefault(); answer(-1); } if (e.key === "ArrowRight") { e.preventDefault(); answer(1); } });
+}
+</script>
+</body>
+</html>
