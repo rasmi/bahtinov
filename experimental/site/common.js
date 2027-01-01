@@ -10,6 +10,7 @@ const VIEWS = {
 const maskById = Object.fromEntries(MASKS.map(m => [m.id, m]));
 const focusText = z => z ? `${z > 0 ? "+" : "−"}${Math.abs(z)} µm` : "in focus";
 
+const version = new URL(document.currentScript.src).search;   // "?v=...", so that new pictures replace old ones
 const loading = {};   // one promise for each file, which gives the picture, or null if it is missing
 const loaded = {};
 const load = (view, id) => {
@@ -18,7 +19,7 @@ const load = (view, id) => {
     const im = new Image();
     im.onload = () => done(loaded[file] = im);
     im.onerror = () => done(loaded[file] = null);
-    im.src = file;
+    im.src = file + version;
   });
 };
 

@@ -6,7 +6,7 @@
 <title>Compare focusing masks</title>
 <meta name="description" content="Choose telescope focusing masks and compare simulated star pictures through them, in and out of focus.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;750&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=dev">
 <style>
 header,.controls,.work,.about,footer{padding-inline:var(--side)}
 header{padding-top:clamp(16px,2vw,28px)}header p{max-width:125ch}
@@ -104,8 +104,8 @@ dialog .close{display:block;margin:14px 0 0 auto}
 
 <dialog id="more" aria-labelledby="more-name"><div id="more-body"></div><button class="close" id="more-close">Close</button></dialog>
 
-<script src="masks.js"></script>
-<script src="common.js"></script>
+<script src="masks.js?v=dev"></script>
+<script src="common.js?v=dev"></script>
 <script>
 {
 const $ = id => document.getElementById(id);

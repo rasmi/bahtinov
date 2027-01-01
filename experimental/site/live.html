@@ -6,7 +6,7 @@
 <title>Live focus mask simulator</title>
 <meta name="description" content="Change a telescope focusing mask and see the star image it makes, simulated live on your graphics card.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;750&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=dev">
 <style>
 main{max-width:1212px;margin-inline:auto;padding:clamp(20px,3vw,40px) 16px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
@@ -34,10 +34,10 @@ input[type=range]{height:40px}
 <div class="sky" id="sky"></div>
 <p id="state" role="status"></p>
 </main>
-<script src="masks.js"></script>
-<script src="common.js"></script>
+<script src="masks.js?v=dev"></script>
+<script src="common.js?v=dev"></script>
 <script type="module">
-import {Sim, response} from "./sim.js";
+import {Sim, response} from "./sim.js?v=dev";
 const $ = id => document.getElementById(id);
 // The kinds of mask that sim.js can draw. kind: its number in sim.js. Each slider: which of
 // the mask's settings in sim.js (k) it changes, label, unit, min, max, step.
