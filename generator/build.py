@@ -330,7 +330,7 @@ def main():
             if "sensitivity" in prev:
                 summ["sensitivity"] = prev["sensitivity"]
         if not simulation_is_current(summ):
-            print("The optics changed since the last simulation. Add --sim to redo it.")
+            print('The optics changed since the last simulation. Redo it with "uv run simulate" or --sim.')
 
     (out / "summary.json").write_text(json.dumps(summ, indent=2, default=float))
     print(json.dumps({k: summ[k] for k in ("grip", "bore_diameter", "collar_od",

@@ -1,9 +1,9 @@
-"""Put back the committed CAD files if build.py only changed timestamps or rounding.
+"""Put back each committed CAD file if only its timestamps or rounding changed.
 
-"uv run build" does this after building. It compares the files just built in output/stowaway92/ with the ones in the last
-commit. If every dimension is the same, the committed files are restored, so git
-only shows real changes. cap_print.step and drawing.png are not compared; they
-show the same part as cap_print.stl.
+"uv run build" does this after building, so git only shows real changes. It
+compares the files just built in output/stowaway92/ with the last commit.
+cap_print.step follows cap_print.stl, the same solid, and drawing.png is put back
+if nothing else changed.
 """
 
 import io
@@ -74,18 +74,22 @@ READERS = {
     "dustcap_cnc.svg": svg,
     "summary.json": summary,
 }
-BUILT = [*READERS, "cap_print.step", "drawing.png"]
 
 
 def main() -> None:
-    changed = False
+    unchanged = []
     for name, read in READERS.items():
         old = subprocess.run(["git", "show", f"HEAD:./{name}"], cwd=OUT, capture_output=True)
         ok = old.returncode == 0 and same(read(old.stdout), read((OUT / name).read_bytes()))
         print(f"{'same   ' if ok else 'CHANGED'} {name}")
-        changed |= not ok
-    if not changed:
-        subprocess.run(["git", "restore", "--source=HEAD", "--", *BUILT], cwd=OUT, check=True)
+        if ok:
+            unchanged.append(name)
+    if len(unchanged) == len(READERS):
+        unchanged.append("drawing.png")
+    if "cap_print.stl" in unchanged:
+        unchanged.append("cap_print.step")
+    if unchanged:
+        subprocess.run(["git", "restore", "--source=HEAD", "--", *unchanged], cwd=OUT, check=True)
 
 
 if __name__ == "__main__":

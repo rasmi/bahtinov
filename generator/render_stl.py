@@ -1,7 +1,7 @@
 """Render the 3D previews used in the README, if the models changed.
 
 "uv run build" does this after building. A small software renderer, so it needs no graphics card, display or browser and
-gives the same picture everywhere. Each PNG records the model it shows.
+gives the same picture everywhere. Each PNG records what it was made from.
 """
 
 from __future__ import annotations
@@ -29,8 +29,16 @@ VIEWS = [
     ("fit_test_ring.stl", "fit_test_ring_render.png", 45, -110, BLACK),
     ("dustcap_cnc_fixture.stl", "dustcap_cnc_fixture_render.png", 35, -110, ORANGE),
 ]
-AMBIENT = 0.25
-LAMP = (-0.5, 0.9, 0.8)  # direction from the part: right, up, toward the camera
+AMBIENT = 0.10
+# Each lamp is placed so that it glints off one surface toward the camera: the flat
+# face, or the collar wall some degrees around from the camera's side. The slot
+# walls face 2 to 48 degrees, so those angles are avoided to keep the slots dark.
+# Surface, strength of the plain light, strength and sharpness of the highlight.
+LAMPS = [
+    ("face", 0.80, 0.09, 30),
+    (-50, 0.10, 0.60, 90),
+    (68, 0.05, 0.40, 110),
+]
 
 
 def load_stl(path: Path) -> np.ndarray:
@@ -61,12 +69,8 @@ def render(tri: np.ndarray, el: float, az: float, colour) -> Image.Image:
     f = h / 2 / math.tan(math.radians(FOV / 2))
     x, y = w / 2 + f * cam[..., 0] * inv, h / 2 - f * cam[..., 1] * inv
 
-    # Flat shading from a lamp beside the camera.
-    light = AMBIENT + (1 - AMBIENT) * np.clip(normal @ axes @ unit(LAMP), 0, None)
-    shade = 255 * ((np.array(colour) / 255) ** 2.2 * light[:, None]) ** (1 / 2.2)
-
-    image = np.full((h, w, 3), 255.0)
-    nearest = np.zeros((h, w))
+    # Which triangle is nearest at each pixel, and how near.
+    nearest, owner = np.zeros((h, w)), np.full((h, w), -1)
     area = (x[:, 1] - x[:, 0]) * (y[:, 2] - y[:, 0]) - (x[:, 2] - x[:, 0]) * (y[:, 1] - y[:, 0])
     for i in np.flatnonzero(area < 0):  # the ones facing the camera
         px, py = x[i], y[i]
@@ -81,7 +85,28 @@ def render(tri: np.ndarray, el: float, az: float, colour) -> Image.Image:
         near = nearest[y0:y1, x0:x1]
         hit = (b1 >= 0) & (b2 >= 0) & (b1 + b2 <= 1) & (depth > near)
         near[hit] = depth[hit]
-        image[y0:y1, x0:x1][hit] = shade[i]
+        owner[y0:y1, x0:x1][hit] = i
+
+    # Light each pixel (Blinn-Phong).
+    row, col = np.nonzero(owner >= 0)
+    n = (normal @ axes)[owner[row, col]]
+    view = unit(np.stack([w / 2 - col - 0.5, row + 0.5 - h / 2, np.full(len(row), f)], axis=1))
+    light, shine = np.full(len(row), AMBIENT), np.zeros(len(row))
+    for surface, plain, glossy, sharpness in LAMPS:
+        if surface == "face":
+            shiny = np.array([0, 0, math.copysign(1, el)])
+        else:
+            shiny = np.array([math.cos(a + math.radians(surface)), math.sin(a + math.radians(surface)), 0])
+        lamp = 2 * (shiny @ back) * shiny - back  # the mirror direction
+        if surface == "face":
+            lamp = lamp - 0.45 * right  # off-centre, so the glow fades across the face
+        lamp = unit(lamp) @ axes
+        facing = np.clip(n @ lamp, 0, None)
+        light += plain * facing
+        shine += glossy * (facing > 0) * np.clip(np.sum(n * unit(view + lamp), axis=1), 0, None) ** sharpness
+    linear = (np.array(colour) / 255) ** 2.2 * light[:, None] + shine[:, None]
+    image = np.full((h, w, 3), 255.0)
+    image[row, col] = 255 * np.clip(linear, 0, 1) ** (1 / 2.2)
     k = SUPERSAMPLE
     image = image.reshape(SIZE[1], k, SIZE[0], k, 3).mean(axis=(1, 3))
     return Image.fromarray(np.round(image).astype(np.uint8))
@@ -89,13 +114,15 @@ def render(tri: np.ndarray, el: float, az: float, colour) -> Image.Image:
 
 def main() -> None:
     for model, picture, el, az, colour in VIEWS:
-        source = hashlib.sha256((OUT / model).read_bytes()).hexdigest()
+        # A change to the model or to this renderer means a new picture.
+        made_from = (OUT / model).read_bytes() + Path(__file__).read_bytes()
+        source = hashlib.sha256(made_from).hexdigest()
         out = OUT / picture
-        if out.exists() and Image.open(out).info.get("Source") == f"{model} sha256:{source}":
+        if out.exists() and Image.open(out).info.get("Source") == source:
             print(f"{picture} is up to date.")
             continue
         info = PngInfo()
-        info.add_text("Source", f"{model} sha256:{source}")
+        info.add_text("Source", source)
         render(load_stl(OUT / model), el, az, colour).save(out, pnginfo=info, optimize=True)
         print(f"{model} -> {picture}")
 
