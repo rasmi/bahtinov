@@ -25,7 +25,7 @@ jobs:
     permissions:
       contents: write # to commit rebuilt files
     outputs:
-      sha: ${{ steps.final.outputs.sha }}
+      sha: ${{ steps.commit.outputs.sha }} # empty if main has moved on
     steps:
       - uses: actions/checkout@v7
       # setup-uv has no moving major tags since v8, so this is a full version.
@@ -74,28 +74,45 @@ jobs:
         with:
           name: stowaway92
           path: output/stowaway92/
+      # Committing through the API, not git, lets GitHub sign the commit.
       - name: Commit the rebuilt files
-        if: >-
-          (steps.compare.outputs.changed == 'true' || steps.gcode.outputs.needed == 'true') &&
-          github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: commit
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash # stops on a failure anywhere in a pipe
         run: |
-          git fetch origin main
-          if [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
-            echo "::notice::main has newer commits. Their own run will rebuild the files."
+          api="repos/$GITHUB_REPOSITORY/git"
+          git add output/
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add output/
-          git commit -m "Rebuild output/ from the config"
-          git push origin HEAD:main
-      - id: final
-        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          git diff --cached --name-only --diff-filter=d | while read -r file; do
+            blob=$(base64 -w0 "$file" | jq -Rs '{content: ., encoding: "base64"}' |
+              gh api "$api/blobs" --input - --jq .sha)
+            jq -n --arg path "$file" --arg sha "$blob" \
+              '{path: $path, mode: "100644", type: "blob", sha: $sha}'
+          done > "$RUNNER_TEMP/files.json"
+          tree=$(jq -s --arg base "$(git rev-parse 'HEAD^{tree}')" '{base_tree: $base, tree: .}' \
+            "$RUNNER_TEMP/files.json" | gh api "$api/trees" --input - --jq .sha)
+          commit=$(gh api "$api/commits" -f message="Rebuild output/ from the config" \
+            -f tree="$tree" -f "parents[]=$GITHUB_SHA" --jq .sha)
+          # This is refused if main has newer commits.
+          if gh api -X PATCH "$api/refs/heads/main" -f sha="$commit" -F force=false; then
+            echo "sha=$commit" >> "$GITHUB_OUTPUT"
+          elif [ "$(gh api "$api/ref/heads/main" --jq .object.sha)" != "$GITHUB_SHA" ]; then
+            echo "::notice::main has newer commits. Their own run will rebuild and release."
+          else
+            exit 1
+          fi
 
   release:
     name: Release a new version
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # The tag must point at a commit that holds the files being released.
+    if: needs.build.outputs.sha != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     concurrency: release
