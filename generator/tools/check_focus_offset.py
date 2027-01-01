@@ -1,6 +1,6 @@
 """Check focus_offset.py against simulated camera frames with known defocus.
 
-    uv run generator/tools/check_focus_offset.py        # under a minute
+    uv run check-focus        # under a minute
 
 Each frame is the simulated star, turned by a camera angle, exposed until the
 core saturates, with noise, and cut to 8 bits. The true offset is the one

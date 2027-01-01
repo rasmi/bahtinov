@@ -119,6 +119,8 @@ class Params:
             data = tomllib.load(f)
         flat: dict = {}
         for k, v in data.items():
+            if k == "checks":  # limits for tools/check_design.py, not part of the model
+                continue
             if isinstance(v, dict):
                 flat.update(v)
             else:

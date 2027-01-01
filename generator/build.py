@@ -4,7 +4,8 @@
     uv run generator/build.py configs/stowaway92.toml --sim      # + diffraction sim (~5 min)
 
 Outputs land in output/<name>/. The 3D preview PNGs come from
-generator/tools/render_stl.js (optional, needs node + playwright).
+generator/render_stl.py.
+For the Stowaway, "uv run build" runs both.
 """
 
 from __future__ import annotations
@@ -27,6 +28,9 @@ from shapely.geometry import Polygon
 import mask as M
 
 ROOT = Path(__file__).resolve().parent.parent
+# The parameters that change the diffraction simulation.
+OPTICS = ("focal_length", "aperture", "bahtinov_factor", "quarter_pitch_ratio", "duty", "angle_deg",
+          "margin", "main_divider", "quarter_divider", "pixel_um")
 
 
 # ---------------------------------------------------------------------------
@@ -269,6 +273,11 @@ def drawing(p: M.Params, path: Path):
 # ---------------------------------------------------------------------------
 
 
+def simulation_is_current(summary: dict) -> bool:
+    return (summary.get("sensitivity", {}).get("simulated_for")
+            == {k: summary[k] for k in OPTICS})
+
+
 def _stl(shape: cq.Workplane, path: Path):
     cq.exporters.export(shape, str(path), tolerance=0.01, angularTolerance=0.1)
 
@@ -312,6 +321,7 @@ def main():
             "simulated_um_per_100um": abs(m["offset"]) * 1e3,
             "predicted_um_per_100um": abs(predicted_offset(p, 100.0)) * 1e3,
             "cfz_um_half_width": 2.44 * 0.55 * (p.focal_length / p.aperture) ** 2,
+            "simulated_for": {k: summ[k] for k in OPTICS},
         }
     else:
         old = out / "summary.json"
@@ -319,6 +329,8 @@ def main():
             prev = json.loads(old.read_text())
             if "sensitivity" in prev:
                 summ["sensitivity"] = prev["sensitivity"]
+        if not simulation_is_current(summ):
+            print("The optics changed since the last simulation. Add --sim to redo it.")
 
     (out / "summary.json").write_text(json.dumps(summ, indent=2, default=float))
     print(json.dumps({k: summ[k] for k in ("grip", "bore_diameter", "collar_od",

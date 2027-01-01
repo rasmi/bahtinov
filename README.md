@@ -72,15 +72,25 @@ DESIGN.md for the full table.
 * **Focus sensitivity:** the centre spike moves about 7.5 µm per 100 µm of
   defocus (simulated). The critical focus zone at f/6.65 is ±59 µm.
 
-## Setup
+## Commands
 
-Everything runs through [uv](https://docs.astral.sh/uv/getting-started/installation/).
-`uv run` installs the right Python and the locked packages the first time.
+Everything runs through [uv](https://docs.astral.sh/uv/getting-started/installation/),
+which installs the right Python and the locked packages the first time.
+
+| Command | What it does |
+|---|---|
+| `uv run build` | Rebuild the CAD files, drawing and 3D previews. About 10 s. |
+| `uv run check` | Check the design: closed solids, slots and bars wide enough to make, and a bore that fits the dew shield. |
+| `uv run slice` | Slice the G-code and update the print times on this page. |
+| `uv run simulate` | Redo the diffraction simulation if the optics changed. About 5 min. |
+| `uv run check-focus` | Test the focus tool on a real star and on simulated ones. About 30 s. |
+| `uv run all` | All of the above. |
+| `uv run focus star.png` | Measure focus from a photo (see below). |
 
 ## Measure focus from a photo
 
 ```
-uv run generator/focus_offset.py star.png --pixel-um 4.42 --plot fit.png
+uv run focus star.png --pixel-um 4.42 --plot fit.png
 ```
 
 This fits a line to each spike of the brightest star and prints how far the
@@ -91,21 +101,24 @@ Pegasus Astro SmartEye, which scales its 3.76 µm sensor pixels down to
 PNG, TIFF and JPEG, and FITS with `uv run --extra fits`. A saturated core is fine. To use another star, add
 `--star X,Y`. DESIGN.md section 3.5 covers accuracy and limits.
 
-## Rebuild or customise
-
-```
-uv run generator/build.py configs/stowaway92.toml          # CAD + drawings, about 10 s
-uv run generator/build.py configs/stowaway92.toml --sim    # + diffraction simulation, about 5 min
-```
+## Change the design
 
 All dimensions live in [`configs/stowaway92.toml`](configs/stowaway92.toml).
-The printed cap's fit comes from the dust cap's measured bore
-(`felt_bore_diameter`), not from AP's 112 mm tube diameter.
+Edit it, then repeat `uv run build` and `uv run check` until you're happy, and
+push to main. GitHub Actions runs the same commands, each as its own step, and
+commits whatever you left out of date. You don't have to slice or simulate first.
 
-You can also just edit the config and push to main. If a dimension changed,
-GitHub Actions rebuilds everything in `output/` and commits it: the CAD files,
-drawing, simulation, 3D previews and G-code. It slices with PrusaSlicer 2.9.7 and
-the settings in `gcode/*.ini`.
+* **Limits.** `uv run check` uses the `[checks]` section of the config. If you
+  change the fit on purpose, change `bore_diameter` there too. The printed cap's
+  fit comes from the dust cap's measured bore (`felt_bore_diameter`), not from
+  AP's 112 mm tube diameter.
+* **PrusaSlicer.** The G-code comes from version 2.9.7 and the settings in
+  `gcode/*.ini`. On Linux, `uv run slice` downloads that version by itself. On a
+  Mac it uses the app in Applications, for example from
+  `brew install --cask prusaslicer`. Without PrusaSlicer, or with another
+  version, GitHub Actions slices again after you push.
+* **Another telescope.** Copy the config, change its `name`, and run
+  `uv run generator/build.py configs/<name>.toml`. Add `--sim` for the simulation.
 
 To publish a release, update
 [`.github/release-notes.md`](.github/release-notes.md), raise `version` in

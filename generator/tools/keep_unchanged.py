@@ -1,17 +1,13 @@
-"""Report whether the committed CAD files are what build.py makes from the config.
+"""Put back the committed CAD files if build.py only changed timestamps or rounding.
 
-    uv run generator/build.py configs/stowaway92.toml
-    uv run generator/tools/check_outputs.py
-
-Compares the files just built in output/ with the ones in the last commit.
-Timestamps and rounding noise are ignored, so CI only commits rebuilt files when
-a dimension moved. cap_print.step is not compared; it is the same solid as
-cap_print.stl.
+"uv run build" does this after building. It compares the files just built in output/stowaway92/ with the ones in the last
+commit. If every dimension is the same, the committed files are restored, so git
+only shows real changes. cap_print.step and drawing.png are not compared; they
+show the same part as cap_print.stl.
 """
 
 import io
 import json
-import os
 import re
 import subprocess
 from pathlib import Path
@@ -19,7 +15,7 @@ from pathlib import Path
 import ezdxf
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[2]
+OUT = Path(__file__).resolve().parents[2] / "output" / "stowaway92"
 TOL = 2e-3  # mm (and degrees, and relative for areas and volumes)
 
 
@@ -48,7 +44,7 @@ def dxf(data: bytes) -> np.ndarray:
         elif kind == "CIRCLE":
             row = [2, *d.center, d.radius, 0, 0]
         else:
-            raise SystemExit(f"check_outputs.py cannot compare DXF {kind} entities yet")
+            raise SystemExit(f"keep_unchanged.py cannot compare DXF {kind} entities yet")
         rows.append([layers[d.layer], *row])
     return np.array(rows, dtype=float)
 
@@ -70,23 +66,26 @@ def same(a, b) -> bool:
     return a.shape == b.shape and np.allclose(a, b, rtol=1e-6, atol=TOL)
 
 
-READERS = {".stl": stl, ".dxf": dxf, ".svg": svg, ".json": summary}
+READERS = {
+    "cap_print.stl": stl,
+    "fit_test_ring.stl": stl,
+    "dustcap_cnc_fixture.stl": stl,
+    "dustcap_cnc.dxf": dxf,
+    "dustcap_cnc.svg": svg,
+    "summary.json": summary,
+}
+BUILT = [*READERS, "cap_print.step", "drawing.png"]
 
 
 def main() -> None:
     changed = False
-    for path in sorted((ROOT / "output").glob("*/*")):
-        read = READERS.get(path.suffix)
-        if read is None:
-            continue
-        name = path.relative_to(ROOT).as_posix()
-        old = subprocess.run(["git", "show", f"HEAD:{name}"], cwd=ROOT, capture_output=True)
-        ok = old.returncode == 0 and same(read(old.stdout), read(path.read_bytes()))
-        print(f"{'ok     ' if ok else 'CHANGED'} {name}")
+    for name, read in READERS.items():
+        old = subprocess.run(["git", "show", f"HEAD:./{name}"], cwd=OUT, capture_output=True)
+        ok = old.returncode == 0 and same(read(old.stdout), read((OUT / name).read_bytes()))
+        print(f"{'same   ' if ok else 'CHANGED'} {name}")
         changed |= not ok
-    if out := os.environ.get("GITHUB_OUTPUT"):
-        with open(out, "a") as f:
-            f.write(f"changed={str(changed).lower()}\n")
+    if not changed:
+        subprocess.run(["git", "restore", "--source=HEAD", "--", *BUILT], cwd=OUT, check=True)
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
 """Measure focus from a star image taken through the mask.
 
-    uv run generator/focus_offset.py star.png
-    uv run generator/focus_offset.py *.png --pixel-um 4.42
-    uv run generator/focus_offset.py star.png --star 1387,1123 --plot fit.png
+    uv run focus star.png
+    uv run focus *.png --pixel-um 4.42
+    uv run focus star.png --star 1387,1123 --plot fit.png
 
 Finds the brightest star (or the one at --star), fits a straight line to each
 of its three spikes, and reports how far the centre spike passes from the point

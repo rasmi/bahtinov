@@ -1,0 +1,11 @@
+# The mask and camera that took star_64125.png. Keep these as they are when the
+# design in configs/ changes.
+[telescope]
+focal_length = 612.0
+aperture = 92.0
+
+[grating]
+angle_deg = 18.0
+
+[sim]
+pixel_um = 4.42   # SmartEye PNG, see DESIGN.md section 3.5

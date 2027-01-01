@@ -350,11 +350,13 @@ mask with tape over it, can take its place.
 
 ## 6. Adapting it
 
-Edit `configs/stowaway92.toml`, or copy it for another scope, then run:
+Edit `configs/stowaway92.toml`, then run the commands below. The README covers the
+rest, including other telescopes.
 
 ```
-uv run generator/build.py configs/stowaway92.toml          # CAD, about 10 s
-uv run generator/build.py configs/stowaway92.toml --sim    # + simulation, about 5 min
+uv run build       # CAD files, drawing and previews, about 10 s
+uv run check       # can it be made, and will it fit?
+uv run simulate    # diffraction simulation, about 5 min
 ```
 
 The printed cap's fit comes from the dust cap's measured bore
