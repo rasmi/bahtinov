@@ -112,6 +112,6 @@ cd output/stowaway92 && sha256sum cap_print.stl > gcode/sliced_from.sha256
 ```
 
 To publish a release, update
-[`.github/release-notes.md`](.github/release-notes.md) and run the
-[Release workflow](https://github.com/rasmi/bahtinov/actions/workflows/release.yml)
-with a new version number. It stops if the G-code is older than the cap.
+[`.github/release-notes.md`](.github/release-notes.md), raise `version` in
+`pyproject.toml`, run `uv lock`, and push to main. GitHub Actions creates the tag
+and the release.
