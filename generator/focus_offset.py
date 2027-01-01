@@ -316,7 +316,13 @@ def plot(img: np.ndarray, r: Result, out: str) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(12, 6.2), facecolor="black")
     cx, cy = r.cross
     bg, top = np.median(img), img.max()
-    shown = np.arcsinh(np.clip((img - bg) / (top - bg), 0, 1) * 50) / math.asinh(50)
+    # Left panel only: smooth lightly, turn the sky noise black, then brighten the
+    # faint ends of the spikes. The fit itself uses the untouched pixels.
+    soft = gaussian_filter(img, 1)
+    near = soft[max(0, int(cy) - 400):int(cy) + 400, max(0, int(cx) - 400):int(cx) + 400]
+    sky = np.median(near)
+    black = sky + 3 * 1.48 * np.median(np.abs(near - sky))
+    shown = np.arcsinh(np.clip((soft - black) / (top - black), 0, 1) * 50) / math.asinh(50)
     for ax, half, title in zip(axes, (400, 40), ("Fitted spikes", "Where the lines cross")):
         if half > 100:
             ax.imshow(shown, cmap="gray", interpolation="nearest")
