@@ -1,4 +1,4 @@
-# Builds and checks the mask on every push. A push to main also commits rebuilt
+# Builds and checks the mask on every push. A run on main also commits rebuilt
 # files that changed, and publishes a release if pyproject.toml has a new version.
 name: CI
 
@@ -25,7 +25,7 @@ jobs:
     permissions:
       contents: write # to commit rebuilt files
     outputs:
-      sha: ${{ steps.commit.outputs.sha }} # empty if main has moved on
+      sha: ${{ steps.commit.outputs.sha }} # empty off main, or if main has moved on
     steps:
       - uses: actions/checkout@v7
       # setup-uv has no moving major tags since v8, so this is a full version.
@@ -77,7 +77,7 @@ jobs:
       # Committing through the API, not git, lets GitHub sign the commit.
       - name: Commit the rebuilt files
         id: commit
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash # stops on a failure anywhere in a pipe
