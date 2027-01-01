@@ -33,7 +33,8 @@ outside:
 
 ![Simulated focus series](output/stowaway92/sim_focus_series.png)
 
-A real star field through the finished mask on the Stowaway:
+A real star field through the finished mask on the Stowaway, taken with a
+Pegasus Astro SmartEye:
 
 ![Real star field through the finished mask](examples/star_64125.png)
 
@@ -75,13 +76,15 @@ DESIGN.md for the full table.
 
 ```
 pip install -r generator/requirements.txt
-python generator/focus_offset.py star.png --pixel-um 3.76 --plot fit.png
+python generator/focus_offset.py star.png --pixel-um 4.42 --plot fit.png
 ```
 
 This fits a line to each spike of the brightest star and prints how far the
 centre spike is from the X crossing, in pixels and as microns of defocus. Set
-`--pixel-um` to your camera's pixel size. Use an unresized frame (PNG, TIFF,
-JPEG, or FITS with astropy). A saturated core is fine. To use another star, add
+`--pixel-um` to the size of one pixel in the image: 4.42 for PNGs from the
+Pegasus Astro SmartEye, which scales its 3.76 µm sensor pixels down to
+2560 × 2560, or the camera's own pixel size if the image isn't resized. It reads
+PNG, TIFF, JPEG, and FITS with astropy. A saturated core is fine. To use another star, add
 `--star X,Y`. DESIGN.md section 3.5 covers accuracy and limits.
 
 ## Rebuild or customise

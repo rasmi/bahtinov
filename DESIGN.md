@@ -146,21 +146,26 @@ than that. At 3.76 µm per pixel, 0.1 px is about 5 µm of defocus.
 **First real frame** (`examples/star_64125.png`, pixels unedited, metadata
 removed):
 
-| star | offset | defocus at 4.6 µm per pixel |
+| star | offset | defocus at 4.42 µm per pixel |
 |---|---|---|
 | bright star, core saturated | 0.02 ± 0.10 px | 1 ± 6 µm |
-| fainter star near (1387, 1123) | 0.21 ± 0.18 px | 13 ± 11 µm |
+| fainter star near (1387, 1123) | 0.21 ± 0.18 px | 12 ± 11 µm |
 
 Both are well inside the ±59 µm critical focus zone, so the frame is in focus.
 
 The X spikes sit at 17.99° and 17.95° from the centre spike; the design is 18°.
 
-The camera's pixel size isn't recorded. It doesn't change the verdict, but it
-probably isn't the 3.76 µm in the config. The first diffraction order should
-land 180 × wavelength from the star, and on the fainter stars it spans about
-15.5 to 28 px. At 3.76 µm that would be 325–585 nm light, which isn't a
-plausible band. At about 4.6 µm it is 400–720 nm, ordinary visible light. So
-the camera either has larger pixels or the frame was resized.
+**Pixel size.** The frame came straight from a Pegasus Astro SmartEye. Its
+Sony IMX533 sensor has 3008 × 3008 pixels of 3.76 µm, and its display is
+2560 × 2560 ([manual](https://cdn.shopify.com/s/files/1/0870/6775/4807/files/SmartEye_Manual_ea0991f2-ee22-4d3b-af07-0c264dea40d1.pdf)).
+The saved PNG is also 2560 × 2560, so it is either the full sensor scaled down
+(3.76 × 3008 / 2560 = **4.42 µm** per pixel) or a 3.76 µm crop. The manual
+doesn't say, but the spikes do. The first diffraction order should land
+180 × wavelength from the star, and on the fainter stars it spans about 15.5 to
+28 px. At 4.42 µm that is 380–690 nm, ordinary visible light. At 3.76 µm it
+would be 325–585 nm, with no red at all. So use `--pixel-um 4.42` for
+SmartEye PNGs. Its raw FIT files should be full size, so 3.76 is right if they
+are 3008 pixels wide.
 
 **Limits.**
 

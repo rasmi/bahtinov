@@ -1,7 +1,7 @@
 """Measure focus from a star image taken through the mask.
 
     python generator/focus_offset.py star.png
-    python generator/focus_offset.py *.png --pixel-um 4.63
+    python generator/focus_offset.py *.png --pixel-um 4.42
     python generator/focus_offset.py star.png --star 1387,1123 --plot fit.png
 
 Finds the brightest star (or the one at --star), fits a straight line to each
@@ -10,8 +10,9 @@ where the two X spikes cross. That offset is zero at focus and grows linearly
 with defocus (DESIGN.md section 3.3). Saturated pixels are ignored, so a
 blown-out core is fine as long as the spikes outside it are not.
 
-Reads PNG, JPEG and TIFF, and FITS if astropy is installed. Use an unresized
-frame: --pixel-um must be the size of one pixel of the image you pass in.
+Reads PNG, JPEG and TIFF, and FITS if astropy is installed. --pixel-um is the
+size of one pixel of the image you pass in, so scale it if the camera or an app
+resized the picture (4.42 for SmartEye PNGs, see DESIGN.md section 3.5).
 """
 
 from __future__ import annotations
@@ -347,7 +348,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("images", nargs="+")
     ap.add_argument("--config", default=DEFAULT_CONFIG, help="mask config (default: stowaway92)")
-    ap.add_argument("--pixel-um", type=float, help="camera pixel size (default: from the config)")
+    ap.add_argument("--pixel-um", type=float, help="size of one image pixel (default: from the config)")
     ap.add_argument("--star", help="X,Y of the star to use, in pixels (default: the brightest)")
     ap.add_argument("--plot", help="save a picture of the fit (one image only)")
     args = ap.parse_args()
