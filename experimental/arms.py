@@ -19,10 +19,10 @@ from scipy.ndimage import map_coordinates
 
 import masks as M
 from bench import Mask
-from field import star
+from field import WIDE, star
 
-WIDE = np.arange(-25, 25, 0.02)          # degrees from the vertical
-TAN = np.tan(np.radians(WIDE))
+ANGLES = np.arange(-25, 25, 0.02)          # degrees from the vertical
+TAN = np.tan(np.radians(ANGLES))
 
 
 def profile(img, s, band=5):
@@ -57,15 +57,15 @@ def compare(a, b, s):
 def job(a):
     name, z = a
     m = Mask(getattr(M, name)())
-    f = star(m, z, 70)
+    f = star(m, z, 110, WIDE)
     return name, [compare(f, np.roll(f[::-1, ::-1], (1, 1), (0, 1)), s) for s in DIST]
 
 
-DIST = (100, 150, 200, 250, 300)
+DIST = (150, 200, 250, 300, 350, 400, 450)
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("masks", nargs="*", default=["bahtinov", "trifork", "longfork", "carey", "narrow", "four_lines", "close_carey"])
+    ap.add_argument("masks", nargs="*", default=["bahtinov", "trifork", "longfork", "carey", "twin_lines", "narrow", "four_lines", "close_carey"])
     ap.add_argument("--z", type=float, default=20)
     o = ap.parse_args()
     print(f"{o.z:g} um out of focus; gap % / bright %, by distance from the star in pixels")

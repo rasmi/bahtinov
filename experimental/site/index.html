@@ -67,12 +67,12 @@ dialog .close{display:block;margin:14px 0 0 auto}
 <nav aria-label="Pages"><a href="./" aria-current="page">Compare</a><a href="blind.html">Blind test</a><a href="live.html">Live simulator</a></nav>
 <header>
 <h1>Compare focusing masks</h1>
-<p>These are simulated pictures of a star seen through different focusing masks. The telescope (92 mm, f/6.65), camera and air are the same for all of them. Choose the masks, then move the slider to put the star out of focus and compare how clearly each mask shows it. "One arm enlarged" shows the upper arm, away from the star, about three times larger.</p>
+<p>These are simulated pictures of a star seen through different focusing masks. The telescope (92 mm, f/6.65), camera and air are the same for all of them. Choose the masks, then move the slider to put the star out of focus and compare how clearly each mask shows it. "Upper arm" shows the long arms above the star, about as large as you see them in a SmartEye eyepiece.</p>
 </header>
 
 <div class="controls">
 <div class="set"><button id="toggle" class="go" aria-expanded="false" aria-controls="picker">Choose masks</button><span id="count" role="status"></span></div>
-<div class="set"><div role="group" aria-label="Star" id="views"><button data-v="full">Bright star, whole pattern</button><button data-v="arm">Bright star, one arm enlarged</button><button data-v="inner">Fainter star, center only</button></div></div>
+<div class="set"><div role="group" aria-label="Star" id="views"><button data-v="full">Bright star, whole pattern</button><button data-v="arm">Bright star, upper arm</button><button data-v="inner">Fainter star, center only</button></div></div>
 <div class="set"><span id="dl">Mask design</span><div role="group" aria-labelledby="dl" id="designs"><button data-d="corner">In the corner</button><button data-d="beside">Beside the star</button><button data-d="hidden">Hidden</button></div></div>
 </div>
 
@@ -87,7 +87,7 @@ dialog .close{display:block;margin:14px 0 0 auto}
 <section class="about">
 <h2>All the masks</h2>
 <p>Each mask has two scores, and lower is better for both:</p>
-<p><b>By eye:</b> how far out of focus a fainter star must be before the picture clearly changes. This is calculated with a formula, not measured with people. It looks at the center of the pattern. Masks that are read at the ends of the arms, such as the Close Carey, score badly here but work well on bright stars. For those, use the view "Bright star, one arm enlarged".</p>
+<p><b>By eye:</b> how far out of focus a fainter star must be before the picture clearly changes. This is calculated with a formula, not measured with people. It looks at the center of the pattern. Masks that are read at the ends of the arms, such as Twin lines, score badly here but work well on bright stars. For those, use one of the two bright star views.</p>
 <p><b>By software:</b> the smallest focus error a program could measure from one picture of a faint star.</p>
 <p>For this telescope, a star within 59 µm of perfect focus still looks sharp. Names in red are new ideas from this project. The others already existed.</p>
 <p>The live simulator can draw some of these masks. Choose Edit to open a mask there and change its design.</p>
@@ -109,9 +109,9 @@ dialog .close{display:block;margin:14px 0 0 auto}
 <script>
 {
 const $ = id => document.getElementById(id);
-const DEFAULT = ["known_bahtinov", "close_carey", "trifork"], DESIGNS = ["corner", "beside", "hidden"];
+const DEFAULT = ["known_bahtinov", "twin_lines", "trifork"], DESIGNS = ["corner", "beside", "hidden"];
 const ids = f => MASKS.filter(f).map(m => m.id);
-const QUICK = [["Suggested", DEFAULT], ["For long arms", ["known_bahtinov", "close_carey", "narrow", "four_lines", "longfork", "known_carey"]], ["All", ids(() => true)], ["New ideas", ids(m => m.isNew)], ["Existing masks", ids(m => !m.isNew)], ["None", []]];
+const QUICK = [["Suggested", DEFAULT], ["For long arms", ["known_bahtinov", "twin_lines", "four_lines", "close_carey", "narrow", "longfork"]], ["All", ids(() => true)], ["New ideas", ids(m => m.isNew)], ["Existing masks", ids(m => !m.isNew)], ["None", []]];
 
 // What is shown. All of it is kept in the address, so that a link shows the same thing:
 // ?masks=arc,zipper (or all, or none) &view=faint (or arm) &z=-40 &design=beside
@@ -166,13 +166,13 @@ const tiles = new Map(), onScreen = new Set();
 const watch = new IntersectionObserver(es => { for (const e of es) {
   const id = e.target.dataset.id;
   if (!e.isIntersecting) { onScreen.delete(id); continue; }
-  onScreen.add(id); paint(id); } }, {rootMargin: "200px"});
+  onScreen.add(id); paint(id); if (ready) loadAll(view, id); } }, {rootMargin: "200px"});
 const paint = id => {
   const t = tiles.get(id); if (!t || !onScreen.has(id)) return;
   const cv = t.querySelector("canvas"), v = view;
-  draw(cv, v, id, z);
+  const at = z, there = draw(cv, v, id, at);
   cv.setAttribute("aria-label", `${maskById[id].name}, ${VIEWS[v].name}, ${focusText(z)}${z ? " out of focus" : ""}`);
-  if (loaded[`${VIEWS[v].dir}/${id}.webp`] === undefined) load(v, id).then(() => { if (v === view) paint(id); });
+  if (!there) load(v, id, at).then(() => { if (v === view && at === z) paint(id); });
 };
 const tile = id => {
   const m = maskById[id], t = document.createElement("figure");
@@ -212,7 +212,7 @@ const fit = () => {
   if (size < least) { cols = Math.min(n, Math.floor((W + gap) / (least + gap))); size = (W - gap * (cols - 1)) / cols; }
   size = Math.floor(size);
   $("stage").style.gridTemplateColumns = `repeat(${cols},${size}px)`;
-  const px = Math.min(800, Math.round((ratio === 2 ? (size - 8) / 2 : size) * Math.min(2, devicePixelRatio || 1)));
+  const px = Math.min(1200, Math.round((ratio === 2 ? (size - 8) / 2 : size) * Math.min(2, devicePixelRatio || 1)));
   for (const [id, t] of tiles) { const cv = t.querySelector("canvas"); if (cv.width !== px) { cv.width = cv.height = px; paint(id); } }
 };
 new ResizeObserver(fit).observe($("stage").parentNode);
@@ -225,6 +225,10 @@ const details = m => {
 $("more-close").onclick = () => $("more").close();
 $("more").onclick = e => { if (e.target === $("more")) $("more").close(); };
 
+// The other steps of focus are loaded once the first pictures are there.
+let ready = false;
+const loadRest = () => { ready = true; for (const id of onScreen) loadAll(view, id); };
+addEventListener("load", () => setTimeout(loadRest, 300));
 let waiting = 0;
 const show = () => {
   $("zt").textContent = focusText(z);
@@ -237,7 +241,7 @@ const show = () => {
 };
 $("z").oninput = e => { z = +e.target.value; show(); };
 $("z").onchange = save;
-for (const b of $("views").children) b.onclick = () => { view = b.dataset.v; z = toStep(z); show(); save(); };
+for (const b of $("views").children) b.onclick = () => { view = b.dataset.v; z = toStep(z); show(); save(); if (ready) loadRest(); };
 for (const b of $("designs").children) b.onclick = () => { design = b.dataset.d; show(); fit(); save(); };
 
 open(matchMedia("(min-width:960px)").matches);

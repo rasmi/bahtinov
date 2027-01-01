@@ -283,3 +283,10 @@ def close_carey(th=8.0, e=0.6, p=2.55, hole=0.0):
     one X. Out of focus, the two lines in each arm on one side merge into a thin
     bright line, and on the other side they separate into a wide dim one."""
     return fan([-th - e / 2, th + e / 2], [-th + e / 2, th - e / 2], p, hole)
+
+
+def twin_lines(th=1.5, e=0.4, p=2.55):
+    """close_carey() with its arms only 3 degrees apart, for the far ends of long arms.
+    Each arm is two lines side by side. Out of focus, one gets thin and bright and the
+    line right next to it gets wide and dim."""
+    return close_carey(th, e, p)

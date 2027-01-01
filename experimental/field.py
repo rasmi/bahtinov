@@ -1,9 +1,8 @@
 """The same masks on a bright star in a long exposure: full-length arms.
 
     python experimental/field.py compare            the comparison picture
-    python experimental/field.py web NAME [NAME..]  sprites for the web page
-    python experimental/field.py arm [NAME..]       the same for the enlarged arm
-    python experimental/field.py arms               out/arms.png, from those sprites
+    python experimental/field.py web [NAME ..]     pictures for the web page
+    python experimental/field.py arms              out/arms.png, from those pictures
 
 bench.py shows the first few hundred microns with the exposure set for the inner
 pattern, which is what decides focus. In the field you look at a bright star with
@@ -28,19 +27,19 @@ NB, OSB = 1536, 2                 # +-384 camera pixels
 DUB = PX / OSB
 
 
-def blur_filter(seeing=2.5):
-    k = sfft.fftfreq(NB, DUB).astype(np.float32)
-    k2 = k[:, None] ** 2 + sfft.rfftfreq(NB, DUB)[None, :] ** 2
+def blur_filter(seeing=2.5, nb=NB):
+    k = sfft.fftfreq(nb, DUB).astype(np.float32)
+    k2 = k[:, None] ** 2 + sfft.rfftfreq(nb, DUB)[None, :] ** 2
     sig = seeing * math.pi / 648000 * F / 2.3548
     glow = 0.985 * np.exp(-2 * (math.pi * sig) ** 2 * k2) + 0.015 * np.exp(-2 * math.pi * 0.05 * np.sqrt(k2))
-    return glow * np.sinc(k * PX)[:, None] * np.sinc(sfft.rfftfreq(NB, DUB) * PX)[None, :]
+    return glow * np.sinc(k * PX)[:, None] * np.sinc(sfft.rfftfreq(nb, DUB) * PX)[None, :]
 
 
-def star(mask, dz, nlam=110):
-    """Camera pixels, 768 x 768, as a fraction of the bare aperture's light."""
-    img = np.zeros((NB, NB), np.float32)
+def star(mask, dz, nlam=110, nb=NB):
+    """Camera pixels, nb/2 x nb/2, as a fraction of the bare aperture's light."""
+    img = np.zeros((nb, nb), np.float32)
     for lam, w in zip(*spectrum(nlam)):
-        dx = lam * F / (NB * DUB)
+        dx = lam * F / (nb * DUB)
         m = int(math.ceil(D / dx)) + 4
         e = np.clip((np.arange(m + 1) - m / 2) * dx / bench.CELL + bench.NC / 2, 0, bench.NC)
         i = np.minimum(e.astype(int), bench.NC - 1)
@@ -51,10 +50,10 @@ def star(mask, dz, nlam=110):
         c = (np.arange(m) - m / 2 + 0.5) * dx
         q = np.exp(1j * math.pi * dz * 1e-3 * c ** 2 / (F * F) / lam)
         E = (A * q[:, None] * q[None, :]).astype(np.complex64)
-        I = sfft.fft2(E, s=(NB, NB), overwrite_x=True)
-        img += (w * dx * dx / (NB * NB) / (math.pi * R * R)) * (I.real ** 2 + I.imag ** 2)
+        I = sfft.fft2(E, s=(nb, nb), overwrite_x=True)
+        img += (w * dx * dx / (nb * nb) / (math.pi * R * R)) * (I.real ** 2 + I.imag ** 2)
     img = sfft.fftshift(img)
-    img = sfft.irfft2(sfft.rfft2(img) * blur_filter(), s=(NB, NB))
+    img = sfft.irfft2(sfft.rfft2(img) * blur_filter(nb=nb), s=(nb, nb))
     return np.maximum(img[::OSB, ::OSB], 0) * OSB * OSB
 
 
@@ -94,75 +93,55 @@ def compare(names=("known_bahtinov", "trifork", "longfork"), steps=(-100, -50, 0
     fig.savefig(HERE / "out" / out, dpi=110, facecolor="k")
 
 
-def arms(names=("known_bahtinov", "trifork", "close_carey", "narrow", "four_lines"), steps=(-50, -20, 0, 20, 50)):
-    """out/arms.png, from the pictures made by arm()."""
+WIDE, LONG = 2048, 1.5e9        # +-512 camera pixels; an exposure that shows the long arms
+
+
+def _web_job(a):
+    from PIL import Image
+    from figures import STRIPS
+    name, z = a
+    f = star(Mask(STRIPS[name][1]()), z, 110, WIDE)[12:1012, 12:1012]
+    out = HERE / "site" / "star" / name
+    out.mkdir(parents=True, exist_ok=True)
+    v = look(f, LONG, noise=False)[::-1]
+    Image.fromarray(np.round(v * 255).astype(np.uint8)).save(out / f"{z}.webp", quality=95, method=6)
+    return name, z
+
+
+def web(names):
+    """0 to +100 um in 10 um steps, 1000 x 1000 camera pixels. The page turns these
+    pictures by 180 degrees for the other side of focus."""
+    from multiprocessing import Pool
+    from figures import STRIPS
+    with Pool(4) as pool:
+        for name, z in pool.imap(_web_job, [(n, z) for n in names or STRIPS for z in range(0, 101, 10)]):
+            if z == 100:
+                print(name, flush=True)
+
+
+def arms(names=("known_bahtinov", "twin_lines", "close_carey", "four_lines", "trifork"), steps=(-50, -20, 0, 20, 50)):
+    """out/arms.png: the upper arm, 60 to 460 pixels from the star, from web()."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from PIL import Image
     from figures import STRIPS
-    fig, ax = plt.subplots(len(names), len(steps), figsize=(2.9 * len(steps), 3.1 * len(names)), facecolor="k")
+    fig, ax = plt.subplots(len(names), len(steps), figsize=(3.2 * len(steps), 4.35 * len(names)), facecolor="k")
     for row, n in zip(ax, names):
-        strip = np.asarray(Image.open(HERE / "site" / "arm" / f"{n}.webp").convert("L"))
         for a, z in zip(row, steps):
-            k = (z + 100) // 10 * 120
-            a.imshow(strip[k:k + 120], cmap="gray", vmin=0, vmax=255, interpolation="bicubic")
-            a.set_title(f"{STRIPS[n][0]}, " + (f"{z:+d} µm" if z else "in focus"), color="w", fontsize=10)
+            f = np.asarray(Image.open(HERE / "site" / "star" / n / f"{abs(z)}.webp").convert("L"))
+            f = f if z >= 0 else np.roll(f[::-1, ::-1], (-1, 1), (0, 1))
+            a.imshow(f[39:439, 350:651], cmap="gray", vmin=0, vmax=255)
+            a.set_title(f"{STRIPS[n][0]}, " + (f"{z:+d} µm" if z else "in focus"), color="w", fontsize=11)
             a.axis("off")
-    fig.subplots_adjust(0.003, 0.003, 0.997, 0.97, 0.015, 0.09)
-    fig.savefig(HERE / "out" / "arms.png", dpi=100, facecolor="k")
-
-
-def web(names):
-    """21 frames, -200 to +200 um in 20 um steps, 400 x 400, stacked."""
-    from PIL import Image
-    from figures import STRIPS
-    for name in names:
-        m, fr = Mask(STRIPS[name][1]()), {}
-        for z in range(0, 201, 20):
-            f = star(m, z)
-            for s in (z, -z):
-                g = f if s >= 0 else np.roll(f[::-1, ::-1], (1, 1), (0, 1))
-                fr[s] = look(g, noise=False)[184:584, 184:584][::-1]
-        v = np.concatenate([fr[z] for z in range(-200, 201, 20)])
-        Image.fromarray(np.round(v * 255).astype(np.uint8)).save(HERE / "site" / "field" / f"{name}.webp", quality=80, method=6)
-
-
-def arm(names):
-    """One arm enlarged: 21 frames, -100 to +100 um in 10 um steps, 120 x 120 camera
-    pixels, 70 to 190 pixels above the star, as bright as the arm allows."""
-    from multiprocessing import Pool
-    from PIL import Image
-    from figures import STRIPS
-    names = names or [*STRIPS]
-    zs = range(0, 101, 10)
-    with Pool(4) as pool:
-        got = pool.map(_arm_job, [(n, z) for n in names for z in zs], 1)
-    for k, name in enumerate(names):
-        up = dict(zip(zs, got[k * len(zs):]))
-        top = np.percentile(up[0][0], 99.8)
-        v = np.concatenate([up[abs(z)][int(z < 0)][::-1] for z in range(-100, 101, 10)]) / top
-        Image.fromarray(np.round(np.clip(v, 0, 1) * 255).astype(np.uint8)).save(HERE / "site" / "arm" / f"{name}.webp", quality=90, method=6)
-
-
-def _arm_job(a):
-    f = star(Mask(_strips()[a[0]][1]()), a[1], 70)
-    return [look(g, noise=False, stretch=30)[454:574, 324:444] for g in (f, np.roll(f[::-1, ::-1], (1, 1), (0, 1)))]
-
-
-def _strips():
-    from figures import STRIPS
-    return STRIPS
+    fig.subplots_adjust(0.003, 0.003, 0.997, 0.98, 0.015, 0.06)
+    fig.savefig(HERE / "out" / "arms.png", dpi=110, facecolor="k")
 
 
 if __name__ == "__main__":
     if sys.argv[1] == "compare":
         compare()
-    elif sys.argv[1] == "arm":
-        (HERE / "site" / "arm").mkdir(exist_ok=True)
-        arm(sys.argv[2:])
     elif sys.argv[1] == "arms":
         arms()
     else:
-        (HERE / "site" / "field").mkdir(exist_ok=True)
         web(sys.argv[2:])

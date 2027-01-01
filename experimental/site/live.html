@@ -28,7 +28,7 @@ input[type=range]{height:40px}
 <main>
 <h1>Live mask simulator</h1>
 <p>Change a mask and see what a star would look like through it. Your graphics card calculates each picture, for a 92 mm f/6.65 telescope. After a change, the picture needs a moment to become smooth. The address of this page changes with the sliders of both masks, so you can copy it to share or keep a design.</p>
-<div class="row" role="group" aria-label="View"><button id="bright" aria-pressed="true">Bright star, whole pattern</button><button id="arm" aria-pressed="false">Bright star, one arm enlarged</button><button id="faint" aria-pressed="false">Fainter star, center only</button><button id="sweep" aria-pressed="false">Animate the focus</button></div>
+<div class="row" role="group" aria-label="View"><button id="bright" aria-pressed="true">Bright star, whole pattern</button><button id="arm" aria-pressed="false">Bright star, upper arm</button><button id="faint" aria-pressed="false">Fainter star, center only</button><button id="sweep" aria-pressed="false">Animate the focus</button></div>
 <div class="pair" id="pair"></div>
 <div class="dial"><label for="z"><span>Focus <b id="zv"></b></span></label><input id="z" type="range" min="-300" max="300" step="5" value="60"></div>
 <div class="sky" id="sky"></div>
@@ -50,7 +50,7 @@ const FAMILIES = {
   zipper: {kind: 4, sliders: [[1, "Slot width, left half", " mm", .8, 5, .05]]},
   arcs: {kind: 5, sliders: [[0, "Slot radius", " mm", 100, 2000, 20], PITCH]},
   bead: {kind: 6, sliders: [PITCH]},
-  carey: {kind: 8, sliders: [[0, "Angle of the arms", "°", 2, 30, .5], PITCH, [2, "Angle between the two X shapes", "°", 0, 4, .1]]},
+  carey: {kind: 8, sliders: [[0, "Angle of the arms", "°", 1, 30, .25], PITCH, [2, "Angle between the two X shapes", "°", 0, 4, .05]]},
   four_lines: {kind: 9, sliders: [[0, "Angle between lines", "°", .5, 6, .1], PITCH]},
   none: {kind: 7, sliders: []}};
 // The masks to choose from: every mask in masks.js with a "live" line. start: its original design.
@@ -100,7 +100,7 @@ for (const [id] of SKY) $(id).oninput = shown;
 const preset = (name, v) => { look = name; for (const k of ["bright", "arm", "faint"]) $(k).setAttribute("aria-pressed", k === name);
   for (const k in v) $(k).value = v[k]; shown(); keep(); };
 $("bright").onclick = () => preset("bright", {light: 8.6, stretch: 2.3, span: 400});
-$("arm").onclick = () => preset("arm", {light: 8.6, stretch: 1.5, span: 120});
+$("arm").onclick = () => preset("arm", {light: 8.6, stretch: 1.5, span: 200});
 $("faint").onclick = () => preset("faint", {light: 6.2, stretch: 1.2, span: 96});
 const stop = () => { sweeping = false; $("sweep").setAttribute("aria-pressed", false); };
 $("sweep").onclick = () => { if (sweeping) { stop(); return keep(); } sweeping = true; t0 = performance.now(); $("sweep").setAttribute("aria-pressed", true); wake(); };
@@ -132,7 +132,7 @@ const loop = async () => {
     }
     if (pairs >= FIRST() || drawn !== display) {
       drawn = display; const light = 10 ** $("light").value;
-      const s = {seeing: +$("seeing").value, glow: look === "faint" ? 0 : .015, up: look === "arm" ? 130 : 0, light, white: Math.min(6e4, Math.max(1500, light / 1000)), stretch: 10 ** $("stretch").value, noisy: $("noisy").checked, span: +$("span").value};
+      const s = {seeing: +$("seeing").value, glow: look === "faint" ? 0 : .015, up: look === "arm" ? 150 : 0, light, white: Math.min(6e4, Math.max(1500, light / 1000)), stretch: 10 ** $("stretch").value, noisy: $("noisy").checked, span: +$("span").value};
       acc.forEach((a, i) => sim.draw(a, $("c" + i), s));
     }
     await settle();
