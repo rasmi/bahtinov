@@ -43,6 +43,10 @@ X crossing, so this frame is in focus:
 
 ![Spike fit for the real star](examples/star_64125_fit.png)
 
+New mask ideas, simulated side by side with this one, are in
+[`experimental/`](experimental/README.md), with a
+[web page and blind test](https://rasmi.github.io/bahtinov/).
+
 ## Files (`output/stowaway92/`)
 
 | File | Use |

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Focus mask lab</title>
+<meta name="description" content="Simulated stars through 22 telescope focusing masks, with a focus slider and a blind test.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;750&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a0808;--panel:#181112;--ink:#f6efec;--soft:#b9a9a5;--red:#ff5d4d;--line:#3a2a2a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+section,header,footer{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+section>*,header>*,footer>*{max-width:1180px;margin-inline:auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:750;margin-block:0 10px}
+h2{font-size:clamp(24px,3.4vw,34px);line-height:1.1;font-weight:750;margin-block:0 10px}
+h3{font-size:18px;margin:0}
+p{max-width:68ch;margin-block:0 14px}header>p,section>p{margin-inline:auto}
+section>p,header>p{max-width:1180px}section>p>span,header>p>span{display:block;max-width:68ch}
+a{color:var(--ink);text-underline-offset:3px}
+canvas{display:block;width:100%;background:#000;border-radius:6px}
+button,select{font:600 16px Archivo,system-ui,sans-serif;min-height:46px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 18px}
+button{cursor:pointer}button.go{background:var(--red);border-color:var(--red);color:#1b0503}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.view{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.view [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2vw,24px);margin-block:18px}
+.pair select{width:100%;margin-bottom:8px;padding:0 8px}
+.dial{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 12px;z-index:2;max-width:none;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px)}
+.dial>*{max-width:1180px;margin-inline:auto}
+.dial label{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:600}
+.dial b{color:var(--red)}
+input[type=range]{width:100%;height:44px;accent-color:var(--red);display:block}
+.test{background:var(--panel)}
+.arena{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(14px,3vw,36px);align-items:start;margin-top:18px}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.keys button{height:auto;padding:10px;background:var(--bg);text-align:left}
+.keys canvas{margin-bottom:8px}
+#say{min-height:3.2em;font-weight:600;margin-top:12px}
+.bars{display:grid;grid-template-columns:9em minmax(0,1fr) 5em;gap:8px 12px;align-items:center;max-width:700px;margin-block:16px}
+.bars i{display:block;height:20px;border-radius:3px;background:var(--soft)}.bars i.n{background:var(--red)}
+.bars h3{grid-column:1/-1;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:26px 24px;margin-top:22px}
+.grid>div .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.grid img{width:100%;display:block;border-radius:50%;background:#000}
+.grid p{margin:4px 0;color:var(--soft)}.grid p.s{color:var(--ink);font-weight:600}
+.new h3{color:var(--red)}
+[hidden]{display:none!important}
+@media(max-width:620px){.arena{grid-template-columns:minmax(0,1fr)}.bars{grid-template-columns:6em minmax(0,1fr) 4.4em}}
+</style>
+</head>
+<body>
+<header>
+<h1>Which mask shows you focus first?</h1>
+<p><span>Simulated stars through telescope focusing masks, all with the same 92 mm f/6.65 scope, camera, seeing and exposure. Drag the slider and watch which one changes first. The Triforks are new; the Bahtinov is the one in use now.</span></p>
+<div class="view" role="group" aria-label="View"><button data-v="full" aria-pressed="true">Bright star, full arms</button><button data-v="inner" aria-pressed="false">Fainter star, close up</button></div>
+<div class="pair">
+<div><select id="left" aria-label="Left mask"></select><canvas id="cl" width="800" height="800"></canvas></div>
+<div><select id="right" aria-label="Right mask"></select><canvas id="cr" width="800" height="800"></canvas></div>
+</div>
+<div class="dial"><label for="z"><span>Focus: <b id="zt"></b></span><span id="zone"></span></label>
+<input id="z" type="range" min="-200" max="200" step="10" value="60"></div>
+</header>
+
+<section class="test">
+<h2>Blind test</h2>
+<p><span>Each star is slightly out of focus. Decide which of the two sides it belongs to, and guess if you can't tell. The masks come in random order.</span></p>
+<div class="view"><button class="go" data-t="full">Bright stars, full arms (36)</button><button class="go" data-t="inner">Fainter stars, close up (32)</button></div>
+<div class="arena" id="arena" hidden>
+<div><canvas id="ct" width="800" height="800"></canvas></div>
+<div><p id="count"></p>
+<p>Which side does it match? The samples below are 100 µm out of focus.</p>
+<div class="keys"><button id="a"><canvas id="ka" width="288" height="288"></canvas>Side A (← key)</button><button id="b"><canvas id="kb" width="288" height="288"></canvas>Side B (→ key)</button></div>
+<div id="say" aria-live="polite"></div></div>
+</div>
+<div id="result" hidden>
+<div class="bars" id="bars"></div>
+<p id="verdict"></p>
+<p><button id="copy">Copy my results</button> <button id="again">Take it again</button></p>
+</div>
+</section>
+
+<section>
+<h2>Every mask that was tried</h2>
+<p><span>The same slider drives all of these. “Close up” is the defocus where the close-up picture of a fainter star first looks lopsided by a fixed measure. It does not carry over to bright stars: there the Trifork and the Bahtinov come out nearly level. “Software” is the smallest error a program could reach on one frame of a faint star. Lower is better for both. The critical focus zone is ±59 µm.</span></p>
+<div class="grid" id="grid"></div>
+<div class="dial"><label for="z2"><span>Focus: <b id="zt2"></b></span></label><input id="z2" type="range" min="-200" max="200" step="10" value="60"></div>
+</section>
+
+<footer>
+<p><span>Everything here is simulated, and the Triforks have not been tried on a real star yet. The scores are formulas, not tests with people, which is why the blind test is here. The soft glow around bright stars is added to match a real photo. Your results stay in your browser.</span></p>
+<p><a href="https://github.com/rasmi/bahtinov/tree/main/experimental">How it was designed, the code and the STL</a></p>
+</footer>
+
+<script>
+{
+// Two sets of sprites: frame size, um per step, folder. Each runs from -200 to +200 um.
+const VIEWS = {inner: {N: 96, step: 10, dir: "frames"}, full: {N: 400, step: 20, dir: "field"}};
+const MASKS = [
+ // file, name, idea, visible at, software, new?
+ ["trifork","Trifork","Six wedges, slots tilted +3.5° and −3.5° in turn. Alternate arms close, so a Y lights up and flips with the side of focus.","16 µm","0.47 µm",1],
+ ["longfork","Long-arm Trifork","The Trifork with a 1° tilt, so the two lines of an arm still touch far from the star. Made for bright stars; weaker on faint ones.","51 µm","0.87 µm",1],
+ ["ten_arms","Ten arms","The Trifork with ten wedges. As sensitive, but dimmer and busier.","16 µm","0.48 µm",1],
+ ["trifork_arcs","Curved Trifork","The Trifork with curved slots, so each arm has a waist that slides.","18 µm","0.51 µm",1],
+ ["fork_cross","Fork cross","Two pairs of scissors at right angles. Neighbouring arms close together.","18 µm","0.48 µm",1],
+ ["scissors","Scissors","Two gratings at a small angle. One end of the spike closes while the other opens.","29 µm","0.54 µm",1],
+ ["triangle","Triangle","Three sectors with radial slots. The three spikes open into a small triangle.","31 µm","0.45 µm",1],
+ ["zipper_cross","Zipper cross","Two zippers at right angles.","39 µm","0.45 µm",1],
+ ["arc","Arcs","One set of curved slots. The spike pinches, and the pinch slides along it.","44 µm","0.63 µm",1],
+ ["zipper","Zipper","Two pitches, one spike. Each half fills the other's gaps, and the dashes stagger.","50 µm","0.53 µm",1],
+ ["chevron","Chevron","V slots on both halves. Most of the movement cancels.","78 µm","1.14 µm",1],
+ ["seagull","Seagull","Slots fan out from one side and the spike bends into a V. Too smeared to read.","not by 90 µm","1.18 µm",1],
+ ["bead","Bead on a wire","Grating on one half, nothing on the other: the star should sit on the line. The optimizer's idea. The cue hides in the star's glare, which the measure skips.","not scored","0.48 µm",1],
+ ["bead_cross","Bead cross","Two wires through one bead.","not scored","0.49 µm",1],
+ ["spiral","Spiral","Looks the same after half a turn, so it cannot show which side of focus you are on.","never","blind",1],
+ ["arc_s","S-arcs","Halves curving opposite ways. Blind for the same reason.","never","blind",1],
+ ["sunburst","Sunburst","A wavy experiment. Blind for the same reason.","never","blind",1],
+ ["known_tri_bahtinov","tri-Bahtinov","Existing design. Three Bahtinovs in one, made for collimation.","28 µm","0.44 µm",0],
+ ["known_ymask","Y-mask","Existing design by Chris Lord. Very bright, but its cue sits in the glare: 41 µm if more of the core is hidden.","23 µm","1.22 µm",0],
+ ["known_bahtinov","Bahtinov (ours)","Existing design, as printed for the Stowaway. A textbook version with equal pitches scores 52 µm.","70 µm","0.50 µm",0],
+ ["known_carey","Carey","Existing design. Two X patterns slide across each other.","79 µm","1.16 µm",0],
+ ["known_hartmann3","3-hole Hartmann","Existing design. Three star images merge at focus.","not by 90 µm","35 µm",0]];
+const $ = id => document.getElementById(id), img = {inner: {}, full: {}};
+const load = (v, name) => img[v][name] ||= Object.assign(new Image(), {onload: () => show(), src: `${VIEWS[v].dir}/${name}.webp`});
+const draw = (cv, v, name, z, dx = 0, dy = 0, noise = 0) => {
+  const g = cv.getContext("2d"), W = cv.width, {N, step} = VIEWS[v], k = W / N, im = load(v, name);
+  g.fillStyle = "#000"; g.fillRect(0, 0, W, W);
+  if (!im.complete || !im.naturalWidth) return;
+  g.imageSmoothingQuality = "high";
+  g.drawImage(im, 0, (z + 200) / step * N, N, N, dx * k, dy * k, W, W);
+  if (noise) { const d = g.getImageData(0, 0, W, W);
+    const r = Float32Array.from({length: N * N}, () => (Math.random() + Math.random() - 1) * noise);
+    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const q = r[(y / k | 0) * N + (x / k | 0)], i = 4 * (y * W + x);
+      d.data[i] += q; d.data[i + 1] += q; d.data[i + 2] += q; }
+    g.putImageData(d, 0, 0); }
+};
+
+$("left").innerHTML = $("right").innerHTML = MASKS.map(m => `<option value="${m[0]}">${m[1]}</option>`).join("");
+$("left").value = "known_bahtinov"; $("right").value = "trifork";
+$("grid").innerHTML = MASKS.map(m => `<div class="${m[5] ? "new" : ""}"><div class="two"><img src="masks/${m[0]}.png" alt="${m[1]} slot pattern"><canvas id="g-${m[0]}" width="288" height="288"></canvas></div><h3>${m[1]}</h3><p class="s">Close up: ${m[3]}. Software: ${m[4]}.</p><p>${m[2]}</p></div>`).join("");
+
+let z = 60, view = "full";
+const show = () => {
+  const t = z ? `${z > 0 ? "+" : "−"}${Math.abs(z)} µm` : "in focus";
+  $("zt").textContent = $("zt2").textContent = t;
+  $("zone").textContent = Math.abs(z) <= 59 ? "inside the critical focus zone" : "out of focus";
+  $("z").step = $("z2").step = VIEWS[view].step; $("z").value = $("z2").value = z;
+  draw($("cl"), view, $("left").value, z); draw($("cr"), view, $("right").value, z);
+  for (const m of MASKS) draw($("g-" + m[0]), view, m[0], z);
+};
+for (const id of ["z", "z2"]) $(id).addEventListener("input", e => { z = +e.target.value; show(); });
+for (const id of ["left", "right"]) $(id).addEventListener("change", show);
+for (const b of document.querySelectorAll("[data-v]")) b.onclick = () => {
+  view = b.dataset.v; z = Math.round(z / 20) * 20;
+  for (const o of document.querySelectorAll("[data-v]")) o.setAttribute("aria-pressed", o === b);
+  show();
+};
+show();
+
+// blind test
+const B = ["known_bahtinov", "Bahtinov"], T = ["trifork", "Trifork"], L = ["longfork", "Long-arm Trifork"];
+const TESTS = {full: {name: "bright stars", masks: [B, T, L], sizes: [20, 40, 60, 80], reps: 3},
+               inner: {name: "fainter stars", masks: [B, T], sizes: [10, 20, 30, 50], reps: 4}};
+let kind = "full", SIZES, TWO;
+let trials = [], at = 0, busy = false;
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const next = () => {
+  const t = trials[at];
+  $("count").textContent = `Star ${at + 1} of ${trials.length}: ${t.label}`;
+  draw($("ka"), kind, t.mask, -100); draw($("kb"), kind, t.mask, 100);
+  draw($("ct"), kind, t.mask, t.z, Math.random() * 6 - 3, Math.random() * 6 - 3, 14);
+  busy = false;
+};
+const begin = async k => {
+  kind = k; ({sizes: SIZES, masks: TWO} = TESTS[k]);
+  await Promise.all(TWO.map(([m]) => load(k, m).decode()));
+  trials = shuffle(TWO.flatMap(([mask, label]) => SIZES.flatMap(s =>
+    Array.from({length: TESTS[k].reps}, () => ({mask, label, size: s, z: s * (Math.random() < .5 ? -1 : 1)})))));
+  at = 0; $("say").textContent = ""; $("result").hidden = true; $("arena").hidden = false; next();
+};
+const answer = side => {
+  if (busy || $("arena").hidden) return; busy = true;
+  const t = trials[at]; t.ok = Math.sign(t.z) === side;
+  $("say").textContent = `${t.ok ? "Right." : "Wrong."} It was ${t.size} µm out, on side ${t.z < 0 ? "A" : "B"}.`;
+  setTimeout(() => { if (++at < trials.length) next(); else finish(); }, 900);
+};
+let text = "";
+const finish = () => {
+  $("arena").hidden = true; $("result").hidden = false;
+  const n = (f) => { const a = trials.filter(f); return [a.filter(t => t.ok).length, a.length]; };
+  const tot = TWO.map(([m]) => n(t => t.mask === m));
+  $("bars").innerHTML = SIZES.map(s => `<h3>${s} µm out of focus</h3>` + TWO.map(([m, l], i) => { const [k, c] = n(t => t.mask === m && t.size === s);
+    return `<span>${l}</span><i class="${i ? "n" : ""}" style="width:${Math.max(1, 100 * k / c)}%"></i><span>${k} of ${c}</span>`; }).join("")).join("");
+  $("verdict").textContent = `Overall on ${TESTS[kind].name}: ${TWO.map(([, l], i) => `${l} ${tot[i][0]} of ${tot[i][1]}`).join(", ")}. Guessing gets about half. One run is a small sample, so take it a few times before trusting a gap of two or three.`;
+  text = `Blind test, ${TESTS[kind].name}\n` + TWO.map(([m, l], i) => `${l}: ${tot[i][0]}/${tot[i][1]} (` + SIZES.map(s => `${s} um ${n(t => t.mask === m && t.size === s).join("/")}`).join(", ") + ")").join("\n");
+};
+for (const b of document.querySelectorAll("[data-t]")) b.onclick = () => begin(b.dataset.t);
+$("again").onclick = () => begin(kind);
+$("a").onclick = () => answer(-1); $("b").onclick = () => answer(1);
+$("copy").onclick = () => navigator.clipboard.writeText(text).then(() => $("copy").textContent = "Copied", () => $("copy").textContent = text);
+addEventListener("keydown", e => { if ($("arena").hidden || e.target.type === "range") return;
+  if (e.key === "ArrowLeft") { e.preventDefault(); answer(-1); } if (e.key === "ArrowRight") { e.preventDefault(); answer(1); } });
+}
+</script>
+</body>
+</html>
