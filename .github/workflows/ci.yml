@@ -13,6 +13,9 @@ permissions:
 
 env:
   UV_LOCKED: "1" # fail if uv.lock is out of date
+  # PrusaSlicer 2.9.7 on Flathub. To see other versions:
+  #   flatpak remote-info --log flathub com.prusa3d.PrusaSlicer
+  PRUSA_SLICER_COMMIT: 22caa5995fef8170cbed1d404f993996e5552e47159391666a7b096a85d8f641
 
 jobs:
   build:
@@ -36,6 +39,33 @@ jobs:
       - name: Redo the diffraction simulation
         if: steps.compare.outputs.changed == 'true'
         run: uv run generator/build.py configs/stowaway92.toml --sim
+      - name: Redo the 3D previews
+        if: steps.compare.outputs.changed == 'true'
+        env:
+          NODE_PATH: ${{ runner.temp }}/node/node_modules
+        run: |
+          npm install --prefix "$RUNNER_TEMP/node" playwright
+          "$NODE_PATH/.bin/playwright" install chromium
+          node generator/tools/render_stl.js output/stowaway92
+      - name: Keep the committed files if nothing changed
+        if: steps.compare.outputs.changed != 'true'
+        run: git checkout output/
+      - name: Check whether the G-code is up to date
+        id: gcode
+        run: uv run generator/slice.py --check
+      - name: Install PrusaSlicer
+        if: steps.gcode.outputs.needed == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak
+          flatpak remote-add --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user --noninteractive flathub com.prusa3d.PrusaSlicer
+          flatpak update --user --noninteractive --commit="$PRUSA_SLICER_COMMIT" com.prusa3d.PrusaSlicer
+      - name: Slice the G-code
+        if: steps.gcode.outputs.needed == 'true'
+        env:
+          PRUSA_SLICER: flatpak run --user --command=prusa-slicer com.prusa3d.PrusaSlicer
+        run: uv run generator/slice.py
       - name: Measure the example star
         run: uv run generator/focus_offset.py examples/star_64125.png --pixel-um 4.42 --plot fit.png
       - name: Check the focus measurement against simulated stars
@@ -46,16 +76,13 @@ jobs:
           path: output/stowaway92/
       - name: Commit the rebuilt files
         if: >-
-          steps.compare.outputs.changed == 'true' &&
+          (steps.compare.outputs.changed == 'true' || steps.gcode.outputs.needed == 'true') &&
           github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           git fetch origin main
           if [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
             echo "::notice::main has newer commits. Their own run will rebuild the files."
             exit 0
-          fi
-          if ! (cd output/stowaway92 && sha256sum --check gcode/sliced_from.sha256); then
-            echo "::warning::cap_print.stl changed. Slice it again to update the G-code."
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -101,7 +128,6 @@ jobs:
           SHA: ${{ needs.build.outputs.sha }}
         run: |
           cd dist
-          sha256sum --check gcode/sliced_from.sha256 # G-code must match the cap
           gh release create "$TAG" --target "$SHA" --title "$TAG" --generate-notes \
             --notes-file ../.github/release-notes.md \
             *.stl *.step *.dxf *.svg drawing.png gcode/*.gcode

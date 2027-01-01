@@ -1,7 +1,7 @@
 """Flatten PrusaSlicer system presets (printer + print + filament) into one .ini.
 
 Usage: uv run generator/tools/prusa_profile_ini.py <PrusaResearch.ini> <out.ini>
-Then:  prusa-slicer --load out.ini --export-gcode -o cap.gcode output/stowaway92/cap_print.stl
+Then:  save it in output/stowaway92/gcode/ and run generator/slice.py
 
 PrusaResearch.ini ships with PrusaSlicer (share/PrusaSlicer/profiles/). Overrides used for
 the cap: 3 perimeters, 20% infill, no supports, no brim. binary_gcode was set to 0 for a

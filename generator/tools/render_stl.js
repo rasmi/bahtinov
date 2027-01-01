@@ -1,8 +1,9 @@
 // Render the STL previews used in the README with three.js in headless Chromium.
-//   cd output/<name> && cp ../../generator/tools/render_stl.html . && uv run python -m http.server 8765 &
-//   node ../../generator/tools/render_stl.js
+//   node generator/tools/render_stl.js output/<name>
 // Needs: node + playwright (Chromium). three.js is loaded from unpkg.
+const path = require('path');
 const {chromium} = require('playwright');
+const dir = path.resolve(process.argv[2] || 'output/stowaway92');
 const jobs = [
   {q: 'f=cap_print.stl&el=-35&az=-120&c=222222&d=250', out: 'cap_render_front.png'},
   {q: 'f=cap_print.stl&el=40&az=-110&c=222222&d=250', out: 'cap_render_collar.png'},
@@ -12,10 +13,14 @@ const jobs = [
 (async () => {
   const b = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']});
   const pg = await b.newPage({viewport: {width: 1400, height: 1000}});
+  await pg.route('http://stl.local/**', r => {
+    const name = path.basename(new URL(r.request().url()).pathname);
+    return r.fulfill({path: path.join(name.endsWith('.html') ? __dirname : dir, name)});
+  });
   for (const j of jobs) {
-    await pg.goto('http://127.0.0.1:8765/render_stl.html?' + j.q);
+    await pg.goto('http://stl.local/render_stl.html?' + j.q);
     await pg.waitForFunction(() => document.title === 'done', null, {timeout: 60000});
-    await pg.screenshot({path: j.out});
+    await pg.screenshot({path: path.join(dir, j.out)});
   }
   await b.close();
 })();

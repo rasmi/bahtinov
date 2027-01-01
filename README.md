@@ -102,14 +102,10 @@ All dimensions live in [`configs/stowaway92.toml`](configs/stowaway92.toml).
 The printed cap's fit comes from the dust cap's measured bore
 (`felt_bore_diameter`), not from AP's 112 mm tube diameter.
 
-You can also just edit the config and push to main. GitHub Actions rebuilds the
-CAD files, drawing and simulation, and commits them if a dimension changed. It
-can't redo the G-code or the 3D preview pictures. After slicing a new
-`cap_print.stl`, record which file you sliced:
-
-```
-cd output/stowaway92 && sha256sum cap_print.stl > gcode/sliced_from.sha256
-```
+You can also just edit the config and push to main. If a dimension changed,
+GitHub Actions rebuilds everything in `output/` and commits it: the CAD files,
+drawing, simulation, 3D previews and G-code. It slices with PrusaSlicer 2.9.7 and
+the settings in `gcode/*.ini`.
 
 To publish a release, update
 [`.github/release-notes.md`](.github/release-notes.md), raise `version` in
