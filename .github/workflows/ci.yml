@@ -1,11 +1,17 @@
-# Builds and checks the mask on every push. A run on main also commits rebuilt
+# Builds and checks the mask on every push, unless only the experiments changed. A run on main also commits rebuilt
 # files that changed, and publishes a release if pyproject.toml has a new version.
 name: CI
 
 on:
   push:
     branches: [main]
+    paths-ignore: # these don't affect the main mask
+      - experimental/**
+      - .github/workflows/pages.yml
   pull_request:
+    paths-ignore:
+      - experimental/**
+      - .github/workflows/pages.yml
   workflow_dispatch:
 
 permissions:
