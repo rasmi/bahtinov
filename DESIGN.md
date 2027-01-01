@@ -353,9 +353,8 @@ mask with tape over it, can take its place.
 Edit `configs/stowaway92.toml`, or copy it for another scope, then run:
 
 ```
-pip install -r generator/requirements.txt
-python generator/build.py configs/stowaway92.toml          # CAD, about 10 s
-python generator/build.py configs/stowaway92.toml --sim    # + simulation, about 5 min
+uv run generator/build.py configs/stowaway92.toml          # CAD, about 10 s
+uv run generator/build.py configs/stowaway92.toml --sim    # + simulation, about 5 min
 ```
 
 The printed cap's fit comes from the dust cap's measured bore

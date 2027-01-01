@@ -1,7 +1,7 @@
 """Build every output for one telescope config.
 
-    python generator/build.py configs/stowaway92.toml            # CAD + drawings (~10 s)
-    python generator/build.py configs/stowaway92.toml --sim      # + diffraction sim (~5 min)
+    uv run generator/build.py configs/stowaway92.toml            # CAD + drawings (~10 s)
+    uv run generator/build.py configs/stowaway92.toml --sim      # + diffraction sim (~5 min)
 
 Outputs land in output/<name>/. The 3D preview PNGs come from
 generator/tools/render_stl.js (optional, needs node + playwright).

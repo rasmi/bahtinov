@@ -1,8 +1,8 @@
 """Measure focus from a star image taken through the mask.
 
-    python generator/focus_offset.py star.png
-    python generator/focus_offset.py *.png --pixel-um 4.42
-    python generator/focus_offset.py star.png --star 1387,1123 --plot fit.png
+    uv run generator/focus_offset.py star.png
+    uv run generator/focus_offset.py *.png --pixel-um 4.42
+    uv run generator/focus_offset.py star.png --star 1387,1123 --plot fit.png
 
 Finds the brightest star (or the one at --star), fits a straight line to each
 of its three spikes, and reports how far the centre spike passes from the point
@@ -10,7 +10,7 @@ where the two X spikes cross. That offset is zero at focus and grows linearly
 with defocus (DESIGN.md section 3.3). Saturated pixels are ignored, so a
 blown-out core is fine as long as the spikes outside it are not.
 
-Reads PNG, JPEG and TIFF, and FITS if astropy is installed. --pixel-um is the
+Reads PNG, JPEG and TIFF, and FITS with `uv run --extra fits`. --pixel-um is the
 size of one pixel of the image you pass in, so scale it if the camera or an app
 resized the picture (4.42 for SmartEye PNGs, see DESIGN.md section 3.5).
 """
@@ -70,7 +70,7 @@ def load(path: str | Path) -> np.ndarray:
         try:
             from astropy.io import fits
         except ImportError:
-            raise SystemExit("reading FITS needs astropy: pip install astropy")
+            raise SystemExit("reading FITS needs astropy: use `uv run --extra fits`")
         a = np.squeeze(np.asarray(fits.getdata(path), dtype=float))
         return a.mean(axis=0) if a.ndim == 3 else a
     from PIL import Image

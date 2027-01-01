@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  UV_LOCKED: "1" # fail if uv.lock is out of date
+
+jobs:
+  build:
+    name: Build the mask files
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # setup-uv has no moving major tags since v8, so this is a full version.
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync
+      - name: Build
+        run: uv run generator/build.py configs/stowaway92.toml
+      - name: Check the committed files match the config
+        run: uv run generator/tools/check_outputs.py
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: stowaway92
+          path: |
+            output/stowaway92/
+            !output/stowaway92/gcode/
+
+  focus:
+    name: Check the focus measurement
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync
+      - name: Measure the example star
+        run: uv run generator/focus_offset.py examples/star_64125.png --pixel-um 4.42 --plot fit.png
+      - name: Check against simulated stars
+        run: uv run generator/tools/check_focus_offset.py

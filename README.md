@@ -72,11 +72,15 @@ DESIGN.md for the full table.
 * **Focus sensitivity:** the centre spike moves about 7.5 µm per 100 µm of
   defocus (simulated). The critical focus zone at f/6.65 is ±59 µm.
 
+## Setup
+
+Everything runs through [uv](https://docs.astral.sh/uv/getting-started/installation/).
+`uv run` installs the right Python and the locked packages the first time.
+
 ## Measure focus from a photo
 
 ```
-pip install -r generator/requirements.txt
-python generator/focus_offset.py star.png --pixel-um 4.42 --plot fit.png
+uv run generator/focus_offset.py star.png --pixel-um 4.42 --plot fit.png
 ```
 
 This fits a line to each spike of the brightest star and prints how far the
@@ -84,17 +88,21 @@ centre spike is from the X crossing, in pixels and as microns of defocus. Set
 `--pixel-um` to the size of one pixel in the image: 4.42 for PNGs from the
 Pegasus Astro SmartEye, which scales its 3.76 µm sensor pixels down to
 2560 × 2560, or the camera's own pixel size if the image isn't resized. It reads
-PNG, TIFF, JPEG, and FITS with astropy. A saturated core is fine. To use another star, add
+PNG, TIFF and JPEG, and FITS with `uv run --extra fits`. A saturated core is fine. To use another star, add
 `--star X,Y`. DESIGN.md section 3.5 covers accuracy and limits.
 
 ## Rebuild or customise
 
 ```
-pip install -r generator/requirements.txt
-python generator/build.py configs/stowaway92.toml          # CAD + drawings, about 10 s
-python generator/build.py configs/stowaway92.toml --sim    # + diffraction simulation, about 5 min
+uv run generator/build.py configs/stowaway92.toml          # CAD + drawings, about 10 s
+uv run generator/build.py configs/stowaway92.toml --sim    # + diffraction simulation, about 5 min
 ```
 
 All dimensions live in [`configs/stowaway92.toml`](configs/stowaway92.toml).
 The printed cap's fit comes from the dust cap's measured bore
 (`felt_bore_diameter`), not from AP's 112 mm tube diameter.
+
+After changing the config or the generator, commit the rebuilt `output/` too.
+GitHub Actions rebuilds the files on every push and fails if the committed ones
+don't match. Pushing a tag such as `v1.0` publishes a release with the files to
+print and cut.

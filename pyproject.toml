@@ -1,0 +1,22 @@
+[project]
+name = "bahtinov"
+version = "0.1.0"
+description = "Parametric Bahtinov focus mask for the Astro-Physics 92mm f/6.65 Stowaway"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "cadquery>=2.4",
+    "shapely>=2.0",
+    "ezdxf>=1.1",
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "pillow",
+]
+
+[project.optional-dependencies]
+fits = ["astropy"]
+
+[tool.uv]
+package = false

@@ -1,5 +1,5 @@
 // Render the STL previews used in the README with three.js in headless Chromium.
-//   cd output/<name> && cp ../../generator/tools/render_stl.html . && python3 -m http.server 8765 &
+//   cd output/<name> && cp ../../generator/tools/render_stl.html . && uv run python -m http.server 8765 &
 //   node ../../generator/tools/render_stl.js
 // Needs: node + playwright (Chromium). three.js is loaded from unpkg.
 const {chromium} = require('playwright');
