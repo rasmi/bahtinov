@@ -193,8 +193,8 @@ Narrow Bahtinov. This is not a test with people, so please try the
 These designs have weak points too:
 
 * They are made for bright stars. Close to the star, the lines run into each other.
-* The Close Carey is as sensitive to astigmatism in the telescope as our Bahtinov: a small
-  flaw (0.03 waves) gives an error of about 11 µm, compared with 8.5 µm.
+* The Close Carey is affected a little more by astigmatism in the telescope than our
+  Bahtinov: a small flaw (0.03 waves) gives an error of about 11 µm, compared with 8.5 µm.
 * The slots must be cut at accurate angles. The two X shapes of the Close Carey differ by
   only 0.6°.
 
