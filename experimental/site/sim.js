@@ -50,6 +50,12 @@ bool isOpen(vec2 p) {
   if (kind == 4) return abs(p.x) > g && grating(p, 0., p.x < 0. ? k.y : k.y / 2.);   // zipper
   if (kind == 5) return slots(p.y - p.x * p.x / (2. * k.x), k.y);                    // arcs: radius, pitch
   if (kind == 6) return p.x > g || (p.x < -g && grating(p, 0., k.y));                // bead on a wire
+  if (kind >= 8) {                                              // Carey: tilt, pitch, spacing; four lines: tilt, pitch
+    if (min(abs(p.x), abs(p.y)) < .65) return false;
+    vec2 s = sign(p);
+    float a = kind == 8 ? s.y * (k.x - s.x * k.z / 2.) : k.x * (s.x < 0. ? (s.y < 0. ? -1.5 : .5) : (s.y < 0. ? -.5 : 1.5));
+    return grating(vec2(p.x, p.y - s.y * 23.325), a, k.y);
+  }
   return true;                                                                       // no mask
 }
 float cover(vec2 p, float dx) {                                 // open share of one cell
@@ -117,9 +123,10 @@ void main() {                                                   // one texel is 
   o = vec4(vec3(asinh(clamp(e, 0., white) / s) / asinh(stretch)), 1.);
 }`,
   show: `
-uniform sampler2D src; uniform vec2 size; uniform float span; out vec4 o;
+uniform sampler2D src; uniform vec2 size; uniform float span, up; out vec4 o;
 void main() {
   vec2 p = (gl_FragCoord.xy / size - .5) * span / ${N / OS}. + .5 + .5 / ${N / OS}.;
+  p.y += up / ${N / OS}.;                                       // pixels above the star
   o = vec4(texture(src, p).rgb, 1.);
 }`,
   slots: MASKS + `
@@ -191,7 +198,7 @@ export class Sim {
   draw(acc, cv, s) {
     this.blur(acc, s.seeing, s.glow);
     this.run("camera", this.cam, {src: this.a, light: s.light / acc.total, white: s.white, stretch: s.stretch, noisy: s.noisy, seed: s.seed || 0});
-    this.size(cv); this.run("show", null, {src: this.cam, size: [cv.width, cv.height], span: s.span});
+    this.size(cv); this.run("show", null, {src: this.cam, size: [cv.width, cv.height], span: s.span, up: s.up || 0});
     cv.getContext("2d").drawImage(this.canvas, 0, 0);
   }
   slots(mask, cv) { this.size(cv); this.run("slots", null, {...mask, size: [cv.width, cv.height]}); cv.getContext("2d").drawImage(this.canvas, 0, 0); }

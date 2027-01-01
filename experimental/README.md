@@ -22,6 +22,10 @@ simulations used to compare them, and the results.
   that area is overexposed on a bright star.
 * **The Trifork is less affected by flaws in the telescope and by moving air.** These
   can make a Bahtinov look out of focus when it isn't.
+* **For reading the ends of the long arms of a bright star, the best design is the Close
+  Carey.** At 20 µm out of focus, its arms on one side are up to 29 % brighter than on the
+  other. In our Bahtinov, the gaps next to the middle line differ by 1 or 2 %. See
+  [Designs for the ends of the arms](#designs-for-the-ends-of-the-arms).
 * **For software, the Bahtinov is already close to the best possible.** A computer
   search over all kinds of shapes reduced the measurement error by only about 20 %.
 
@@ -94,10 +98,13 @@ For this telescope, a star within 59 µm of perfect focus still looks sharp.
 | Long-arm Trifork | 51 | 0.87 | Designed for bright stars |
 | Standard Bahtinov (equal slots, 20° tilt) | 52 | 0.48 | |
 | **Our Bahtinov** | 70 | 0.50 | The mask now in use |
+| Close Carey | 77 | 1.13 | Designed for bright stars |
 | Chevron | 78 | 1.14 | The pattern hardly changes |
 | Carey (existing) | 79 | 1.16 | |
 | Seagull | over 90 | 1.18 | Too blurry to judge |
 | 3-hole Hartmann (existing) | over 90 | 35 | |
+| Narrow Bahtinov | over 90 | 1.05 | Designed for bright stars |
+| Four lines | over 90 | 0.98 | Designed for bright stars |
 | Bead on a wire | none | 0.48 | The change is inside the ignored area |
 | Bead cross | none | 0.49 | The change is inside the ignored area |
 | Spiral, S-arcs, Sunburst | none | none | Can't show the direction (see point 3 above) |
@@ -123,6 +130,73 @@ our Bahtinov here. The tri-Bahtinov is equal or better than the Trifork in most 
 
 **To get the most from a Trifork,** use a short exposure and zoom in, so that the
 bright dashes next to the star are not overexposed.
+
+## Designs for the ends of the arms
+
+With our Bahtinov, one way to focus is to look at the far ends of the arms and make the
+gaps on the left and right of the middle line equal. In the simulation, the middle line
+moves sideways by the same distance along its whole length: 0.9 pixels compared with the
+outer lines, for 50 µm of focus error. But the gaps grow with distance from the star. So
+close to the star the movement is a large part of the gap, and at the ends it is a small
+part:
+
+| Distance from the star | Gaps in focus | Gaps at 50 µm out of focus | Difference |
+|---|---|---|---|
+| 60 pixels | 19.5 and 19.5 | 18.7 and 20.4 | 9 % |
+| 200 pixels | 65.0 and 65.0 | 64.1 and 65.9 | 3 % |
+| 360 pixels | 117.0 and 117.0 | 116.1 and 117.9 | 1.5 % |
+
+People need a difference of about 4 % in distance to notice it, under good conditions
+([study](https://www.sciencedirect.com/science/article/pii/S0042698996002027)). So with
+our Bahtinov, compare the gaps as close to the star as you can see them clearly.
+
+No slot pattern can make the lines move much further (see point 2 above). But lines that
+are close together make the same movement easier to see. These designs use that:
+
+* **Close Carey.** A [Carey mask](https://en.wikipedia.org/wiki/Carey_mask) draws two X
+  shapes. Here they are only 0.6° apart, so they look like one X. In focus, all four arms
+  look the same. Out of focus, the two arms on one side become thin and bright, and the two
+  on the other side become wide and dim.
+* **Narrow Bahtinov.** The outer lines are 2° from the middle line instead of 18°.
+* **Four lines.** The lines are at equal distances, and come from the left and right half
+  of the mask in turn. Out of focus in one direction, they move into two pairs. In the
+  other direction, the middle two move together and the outer two move away.
+
+![One arm of a bright star, enlarged](out/arms.png)
+
+This table shows how much the picture changes at 20 µm out of focus, which is a third of
+the distance at which a star still looks sharp. "Gap" is how much the gaps between
+lines differ on the two sides of the star, and "light" is how much the brightness of the
+arms differs. Each cell shows the larger of the two. (For the Triforks, the two sides are up and
+down.) It is made with
+`uv run experimental/arms.py`.
+
+| Mask | 150 pixels from the star | 200 pixels | 250 pixels | 300 pixels |
+|---|---|---|---|---|
+| **Close Carey** | light 20 % | light 29 % | light 26 % | gap 38 % |
+| Four lines | gap 13 % | gap 13 % | gap 10 % | gap 6 % |
+| Narrow Bahtinov | gap 12 % | gap 8 % | gap 8 % | gap 5 % |
+| Carey (existing) | light 29 % | gap 28 % | gap 18 % | gap 13 % |
+| Long-arm Trifork | gap 17 % | gap 13 % | gap 13 % | gap 8 % |
+| Trifork | gap 5 % | gap 3 % | gap 2 % | gap 2 % |
+| Our Bahtinov | gap 1 % | gap 1 % | gap 1 % | gap 1 % |
+
+The Carey mask that already exists, with 1° between its X shapes, shows the change almost
+as strongly, but closer to the star.
+
+Claude looked at six enlarged pictures of each mask, 10 to 30 µm out of focus, without
+knowing the answers. It named the direction correctly for 6 of 6 with the Close Carey and
+6 of 6 with Four lines. It could not tell with our Bahtinov, and was mostly wrong with the
+Narrow Bahtinov. This is not a test with people, so please try the
+[blind test](https://rasmi.github.io/bahtinov/blind.html).
+
+These designs have weak points too:
+
+* They are made for bright stars. Close to the star, the lines run into each other.
+* The Close Carey is as sensitive to astigmatism in the telescope as our Bahtinov: a small
+  flaw (0.03 waves) gives an error of about 11 µm, compared with 8.5 µm.
+* The slots must be cut at accurate angles. The two X shapes of the Close Carey differ by
+  only 0.6°.
 
 ## How the design was found
 
@@ -157,6 +231,13 @@ from the star.
 
 **Curved Trifork.** The same with curved slots.
 ![](out/trifork_arcs.png)
+
+**Close Carey, Narrow Bahtinov and Four lines.** See
+[Designs for the ends of the arms](#designs-for-the-ends-of-the-arms). These pictures show
+only the center of the pattern, which is not where these masks work best.
+![](out/close_carey.png)
+![](out/narrow.png)
+![](out/four_lines.png)
 
 **Scissors.** Two halves, with slots tilted 3° in opposite directions.
 ![](out/scissors.png)
@@ -246,6 +327,7 @@ searched the web, not patents, and some pages didn't open, so it may exist somew
 | `masks.py` | The slot pattern of every mask. |
 | `bench.py`, `score.py` | The simulation and scores for fainter stars. |
 | `field.py`, `field_score.py` | The simulation and scores for bright stars. |
+| `arms.py` | Measures how much the long arms change with focus. |
 | `stress.py` | The other tests. |
 | `optimize.py` | The computer search. |
 | `figures.py` | Makes the pictures on this page. |

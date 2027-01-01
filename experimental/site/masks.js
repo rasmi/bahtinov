@@ -2,15 +2,18 @@
 //
 // To add a mask:
 // 1. Add one entry below.
-// 2. Add three pictures, named after the entry's id:
+// 2. Add four pictures, named after the entry's id:
 //      masks/ID.png    the slots, white on black, 280 x 280 pixels
 //      field/ID.webp   the bright star: 21 pictures of 400 x 400 pixels, stacked top to
 //                      bottom, from -200 to +200 um out of focus in steps of 20 um
+//      arm/ID.webp     one arm of the bright star: 21 pictures of 120 x 120 pixels, stacked
+//                      the same way, from -100 to +100 um in steps of 10 um
 //      frames/ID.webp  the fainter star: 41 pictures of 96 x 96 pixels, stacked the same
 //                      way, in steps of 10 um
 //    If the mask is in STRIPS in experimental/figures.py, these commands make them:
 //      uv run experimental/site/make_frames.py ID
 //      uv run experimental/field.py web ID
+//      uv run experimental/field.py arm ID
 //
 // What an entry holds:
 //   id        the name of the picture files, also used in links
@@ -24,6 +27,15 @@
 //             FAMILIES in live.html), then the starting value of each of its sliders.
 //             Without it, the mask has no Edit link.
 const MASKS = [
+  {id: "close_carey", name: "Close Carey", isNew: true, eye: "77 µm", software: "1.13 µm",
+    live: ["carey", 8, 1.275, 0.6],
+    text: "For bright stars. A Carey mask whose two X shapes are only 0.6° apart, so they look like one X. In focus, all four arms look the same. Out of focus, the two arms on one side become thin and bright, and the two on the other side become wide and dim."},
+  {id: "narrow", name: "Narrow Bahtinov", isNew: true, eye: "more than 90 µm", software: "1.05 µm",
+    live: ["bahtinov", 2, 1.275, 1],
+    text: "For bright stars. You read it like a Bahtinov, but the outer lines are only 2° from the middle line. The gaps are small, so the same movement changes them about ten times as much in percent."},
+  {id: "four_lines", name: "Four lines", isNew: true, eye: "more than 90 µm", software: "0.98 µm",
+    live: ["four_lines", 2, 1.275],
+    text: "For bright stars. Four lines at equal distances. Out of focus in one direction, they move into two pairs. In the other direction, the middle two move together and the outer two move away."},
   {id: "trifork", name: "Trifork", isNew: true, eye: "16 µm", software: "0.47 µm",
     live: ["fork", 3.5, 1.275, 6],
     text: "The mask has six sections, with slots tilted 3.5° left and right in turn. This gives six arms, each made of two lines. Out of focus, the two lines join in every second arm. The joined arms make a Y, which points up in one direction and down in the other."},

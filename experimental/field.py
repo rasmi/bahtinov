@@ -2,6 +2,8 @@
 
     python experimental/field.py compare            the comparison picture
     python experimental/field.py web NAME [NAME..]  sprites for the web page
+    python experimental/field.py arm [NAME..]       the same for the enlarged arm
+    python experimental/field.py arms               out/arms.png, from those sprites
 
 bench.py shows the first few hundred microns with the exposure set for the inner
 pattern, which is what decides focus. In the field you look at a bright star with
@@ -92,6 +94,25 @@ def compare(names=("known_bahtinov", "trifork", "longfork"), steps=(-100, -50, 0
     fig.savefig(HERE / "out" / out, dpi=110, facecolor="k")
 
 
+def arms(names=("known_bahtinov", "trifork", "close_carey", "narrow", "four_lines"), steps=(-50, -20, 0, 20, 50)):
+    """out/arms.png, from the pictures made by arm()."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from PIL import Image
+    from figures import STRIPS
+    fig, ax = plt.subplots(len(names), len(steps), figsize=(2.9 * len(steps), 3.1 * len(names)), facecolor="k")
+    for row, n in zip(ax, names):
+        strip = np.asarray(Image.open(HERE / "site" / "arm" / f"{n}.webp").convert("L"))
+        for a, z in zip(row, steps):
+            k = (z + 100) // 10 * 120
+            a.imshow(strip[k:k + 120], cmap="gray", vmin=0, vmax=255, interpolation="bicubic")
+            a.set_title(f"{STRIPS[n][0]}, " + (f"{z:+d} µm" if z else "in focus"), color="w", fontsize=10)
+            a.axis("off")
+    fig.subplots_adjust(0.003, 0.003, 0.997, 0.97, 0.015, 0.09)
+    fig.savefig(HERE / "out" / "arms.png", dpi=100, facecolor="k")
+
+
 def web(names):
     """21 frames, -200 to +200 um in 20 um steps, 400 x 400, stacked."""
     from PIL import Image
@@ -107,9 +128,41 @@ def web(names):
         Image.fromarray(np.round(v * 255).astype(np.uint8)).save(HERE / "site" / "field" / f"{name}.webp", quality=80, method=6)
 
 
+def arm(names):
+    """One arm enlarged: 21 frames, -100 to +100 um in 10 um steps, 120 x 120 camera
+    pixels, 70 to 190 pixels above the star, as bright as the arm allows."""
+    from multiprocessing import Pool
+    from PIL import Image
+    from figures import STRIPS
+    names = names or [*STRIPS]
+    zs = range(0, 101, 10)
+    with Pool(4) as pool:
+        got = pool.map(_arm_job, [(n, z) for n in names for z in zs], 1)
+    for k, name in enumerate(names):
+        up = dict(zip(zs, got[k * len(zs):]))
+        top = np.percentile(up[0][0], 99.8)
+        v = np.concatenate([up[abs(z)][int(z < 0)][::-1] for z in range(-100, 101, 10)]) / top
+        Image.fromarray(np.round(np.clip(v, 0, 1) * 255).astype(np.uint8)).save(HERE / "site" / "arm" / f"{name}.webp", quality=90, method=6)
+
+
+def _arm_job(a):
+    f = star(Mask(_strips()[a[0]][1]()), a[1], 70)
+    return [look(g, noise=False, stretch=30)[454:574, 324:444] for g in (f, np.roll(f[::-1, ::-1], (1, 1), (0, 1)))]
+
+
+def _strips():
+    from figures import STRIPS
+    return STRIPS
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "compare":
         compare()
+    elif sys.argv[1] == "arm":
+        (HERE / "site" / "arm").mkdir(exist_ok=True)
+        arm(sys.argv[2:])
+    elif sys.argv[1] == "arms":
+        arms()
     else:
         (HERE / "site" / "field").mkdir(exist_ok=True)
         web(sys.argv[2:])

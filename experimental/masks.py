@@ -241,3 +241,45 @@ def longfork(tilt=1.0, p=2.55, gap=1.3):
     """Trifork for bright stars. The smaller tilt keeps the two lines of an arm
     touching far from the star, where the arm is not blown out."""
     return tripod(tilt, p, gap=gap)
+
+
+def fan(left, right, p=2.55, hole=0.0, gap=1.3, rows=1):
+    """Lines at any small angles you like. `left` and `right` list the tilts, in
+    degrees, used on each half of the mask, one horizontal band per tilt. Out of
+    focus, all lines from the left half move one way and all from the right half
+    the other way. `hole` closes a strip of that half width down the middle, so
+    the light comes only from the sides, where the lines move most."""
+    o = np.zeros_like(X, bool)
+    x0 = max(gap / 2, hole)
+    for side, tilts in ((-1, left), (1, right)):
+        ymax = np.sqrt(R * R - x0 * x0)
+        n = len(tilts) * rows
+        # bands of equal open area
+        ys = np.linspace(-ymax, ymax, 4001)
+        a = np.cumsum(np.sqrt(R * R - ys ** 2) - x0)
+        edge = np.interp(np.arange(n + 1) / n * a[-1], a, ys)
+        edge[0], edge[-1] = -R, R
+        for k in range(n):
+            lo, hi = edge[k] + gap / 2 * (k > 0), edge[k + 1] - gap / 2 * (k < n - 1)
+            o |= (side * X > x0) & (Y > lo) & (Y < hi) & grating(tilts[k % len(tilts)], p, y0=(lo + hi) / 2)
+    return o
+
+
+
+def narrow(th=2.0, p=2.55):
+    """A Bahtinov whose outer lines are only 2 degrees from the middle one, so the
+    gaps are small and a small shift changes them a lot."""
+    return bahtinov(p, 1.0, th)
+
+
+def four_lines(a=2.0, p=2.55):
+    """Four lines at equal angles. Lines 1 and 3 come from the left half, 2 and 4
+    from the right, so out of focus they move into pairs."""
+    return fan([-1.5 * a, 0.5 * a], [-0.5 * a, 1.5 * a], p)
+
+
+def close_carey(th=8.0, e=0.6, p=2.55, hole=0.0):
+    """A Carey mask whose two X shapes differ by only `e` degrees, so they look like
+    one X. Out of focus, the two lines in each arm on one side merge into a thin
+    bright line, and on the other side they separate into a wide dim one."""
+    return fan([-th - e / 2, th + e / 2], [-th + e / 2, th - e / 2], p, hole)

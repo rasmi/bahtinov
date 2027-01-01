@@ -51,9 +51,10 @@ footer{padding-top:0}
 {
 // To add a mask to a test, add its id from masks.js to "masks". To add a test, add an entry:
 // it gets its own button. "view" is full (bright star) or inner (fainter star). "sizes" is
-// how far out of focus the stars are, in um: multiples of 20 for full and of 10 for inner,
-// up to 200. "reps" is how many stars each mask gets for each size.
+// how far out of focus the stars are, in um: multiples of 20 for full, up to 200, of 10 for
+// inner, up to 200, and of 10 for arm, up to 100. "reps" is how many stars each mask gets for each size.
 const TESTS = [
+  {name: "one arm of a bright star", view: "arm", masks: ["known_bahtinov", "close_carey", "narrow", "four_lines"], sizes: [10, 20, 30, 50], reps: 3},
   {name: "bright stars", view: "full", masks: ["known_bahtinov", "trifork", "longfork"], sizes: [20, 40, 60, 80], reps: 3},
   {name: "fainter stars", view: "inner", masks: ["known_bahtinov", "trifork"], sizes: [10, 20, 30, 50], reps: 4}];
 

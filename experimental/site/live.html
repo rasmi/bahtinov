@@ -28,7 +28,7 @@ input[type=range]{height:40px}
 <main>
 <h1>Live mask simulator</h1>
 <p>Change a mask and see what a star would look like through it. Your graphics card calculates each picture, for a 92 mm f/6.65 telescope. After a change, the picture needs a moment to become smooth. The address of this page changes with the sliders of both masks, so you can copy it to share or keep a design.</p>
-<div class="row" role="group" aria-label="View"><button id="bright" aria-pressed="true">Bright star, whole pattern</button><button id="faint" aria-pressed="false">Fainter star, center only</button><button id="sweep" aria-pressed="false">Animate the focus</button></div>
+<div class="row" role="group" aria-label="View"><button id="bright" aria-pressed="true">Bright star, whole pattern</button><button id="arm" aria-pressed="false">Bright star, one arm enlarged</button><button id="faint" aria-pressed="false">Fainter star, center only</button><button id="sweep" aria-pressed="false">Animate the focus</button></div>
 <div class="pair" id="pair"></div>
 <div class="dial"><label for="z"><span>Focus <b id="zv"></b></span></label><input id="z" type="range" min="-300" max="300" step="5" value="60"></div>
 <div class="sky" id="sky"></div>
@@ -50,6 +50,8 @@ const FAMILIES = {
   zipper: {kind: 4, sliders: [[1, "Slot width, left half", " mm", .8, 5, .05]]},
   arcs: {kind: 5, sliders: [[0, "Slot radius", " mm", 100, 2000, 20], PITCH]},
   bead: {kind: 6, sliders: [PITCH]},
+  carey: {kind: 8, sliders: [[0, "Angle of the arms", "°", 2, 30, .5], PITCH, [2, "Angle between the two X shapes", "°", 0, 4, .1]]},
+  four_lines: {kind: 9, sliders: [[0, "Angle between lines", "°", .5, 6, .1], PITCH]},
   none: {kind: 7, sliders: []}};
 // The masks to choose from: every mask in masks.js with a "live" line. start: its original design.
 const TYPES = Object.fromEntries([...MASKS.filter(m => m.live), {id: "none", name: "No mask", live: ["none"]}].map(m =>
@@ -64,14 +66,14 @@ $("sky").innerHTML = SKY.map(([id, n, a, b, s, v]) => `<div>${range(id, n, a, b,
   `<div><label for="color">Filter</label><select id="color">${Object.keys(LIGHTS).map(k => `<option>${k}</option>`).join("")}</select></div><label class="check"><input type="checkbox" id="noisy" checked>Camera noise</label>`;
 
 // The address holds both masks: ?left=trifork is the original design, and
-// ?left=trifork:4,1.275,6 has the sliders at 4, 1.275 and 6. Also &z=40 and &view=faint.
+// ?left=trifork:4,1.275,6 has the sliders at 4, 1.275 and 6. Also &z=40 and &view=faint or arm.
 const q = new URLSearchParams(location.search), at = [null, null];
 ["known_bahtinov", "trifork"].forEach((id, i) => { const [want, set] = (q.get(["left", "right"][i]) || "").split(":"), ok = Object.hasOwn(TYPES, want);
   $("m" + i).value = ok ? want : id; if (ok && set) at[i] = set.split(",").map(Number); });
 if (q.has("z")) $("z").value = +q.get("z") || 0;
 lastComparison.link();
 
-let sim, acc, optics = 1, display = 1, sweeping = false, glow = .015;
+let sim, acc, optics = 1, display = 1, sweeping = false, look = "bright";
 const fail = e => { $("state").textContent = `The live simulation can't run here. ${e.message} The comparison page works without it.`; };
 const mask = i => { const t = TYPES[$("m" + i).value], k = [0, 0, 0, 0]; t.sliders.forEach((s, j) => { k[s[0]] = +$(`k${i}${j}`).value; }); k[1] *= 2; return {kind: t.kind, k}; };
 const words = () => {
@@ -84,7 +86,7 @@ const now = i => TYPES[$("m" + i).value].sliders.map((s, j) => +$(`k${i}${j}`).v
 const changed = i => now(i).join() !== TYPES[$("m" + i).value].start.join();
 const keep = () => {
   const p = [0, 1].map(i => `${["left", "right"][i]}=${$("m" + i).value}${changed(i) ? ":" + now(i) : ""}`);
-  p.push("z=" + $("z").value); if (!glow) p.push("view=faint"); if (q.has("pairs")) p.push("pairs=" + encodeURIComponent(q.get("pairs")));
+  p.push("z=" + $("z").value); if (look !== "bright") p.push("view=" + look); if (q.has("pairs")) p.push("pairs=" + encodeURIComponent(q.get("pairs")));
   try { history.replaceState(null, "", location.pathname + "?" + p.join("&")); } catch {}
 };
 const optic = () => { optics++; words(); wake(); }, shown = () => { display++; words(); wake(); };
@@ -95,10 +97,11 @@ const own = (i, set) => { const t = TYPES[$("m" + i).value];
 for (const i of [0, 1]) { own(i, at[i]); $("m" + i).onchange = () => { own(i); optic(); keep(); }; }
 $("z").oninput = () => { stop(); optic(); }; $("z").onchange = keep; $("color").onchange = optic; $("noisy").onchange = shown;
 for (const [id] of SKY) $(id).oninput = shown;
-const preset = (b, v) => { $("bright").setAttribute("aria-pressed", b); $("faint").setAttribute("aria-pressed", !b); glow = b ? .015 : 0;
+const preset = (name, v) => { look = name; for (const k of ["bright", "arm", "faint"]) $(k).setAttribute("aria-pressed", k === name);
   for (const k in v) $(k).value = v[k]; shown(); keep(); };
-$("bright").onclick = () => preset(true, {light: 8.6, stretch: 2.3, span: 400});
-$("faint").onclick = () => preset(false, {light: 6.2, stretch: 1.2, span: 96});
+$("bright").onclick = () => preset("bright", {light: 8.6, stretch: 2.3, span: 400});
+$("arm").onclick = () => preset("arm", {light: 8.6, stretch: 1.5, span: 120});
+$("faint").onclick = () => preset("faint", {light: 6.2, stretch: 1.2, span: 96});
 const stop = () => { sweeping = false; $("sweep").setAttribute("aria-pressed", false); };
 $("sweep").onclick = () => { if (sweeping) { stop(); return keep(); } sweeping = true; t0 = performance.now(); $("sweep").setAttribute("aria-pressed", true); wake(); };
 
@@ -129,7 +132,7 @@ const loop = async () => {
     }
     if (pairs >= FIRST() || drawn !== display) {
       drawn = display; const light = 10 ** $("light").value;
-      const s = {seeing: +$("seeing").value, glow, light, white: Math.min(6e4, Math.max(1500, light / 1000)), stretch: 10 ** $("stretch").value, noisy: $("noisy").checked, span: +$("span").value};
+      const s = {seeing: +$("seeing").value, glow: look === "faint" ? 0 : .015, up: look === "arm" ? 130 : 0, light, white: Math.min(6e4, Math.max(1500, light / 1000)), stretch: 10 ** $("stretch").value, noisy: $("noisy").checked, span: +$("span").value};
       acc.forEach((a, i) => sim.draw(a, $("c" + i), s));
     }
     await settle();
@@ -140,7 +143,7 @@ const loop = async () => {
 };
 const FIRST = () => batch < 2 ? 4 : 12;
 words();
-if (q.get("view") === "faint") $("faint").click();
+if (["arm", "faint"].includes(q.get("view"))) $(q.get("view")).click();
 try { sim = new Sim(); acc = [sim.begin(), sim.begin()]; sim.canvas.addEventListener("webglcontextlost", () => fail(Error("The graphics card stopped responding. Reload the page to try again."))); window.ready = true; wake(); } catch (e) { fail(e); }
 </script>
 </body>

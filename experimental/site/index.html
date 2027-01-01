@@ -67,12 +67,12 @@ dialog .close{display:block;margin:14px 0 0 auto}
 <nav aria-label="Pages"><a href="./" aria-current="page">Compare</a><a href="blind.html">Blind test</a><a href="live.html">Live simulator</a></nav>
 <header>
 <h1>Compare focusing masks</h1>
-<p>These are simulated pictures of a star seen through different focusing masks. The telescope (92 mm, f/6.65), camera and air are the same for all of them. Choose the masks, then move the slider to put the star out of focus and compare how clearly each mask shows it.</p>
+<p>These are simulated pictures of a star seen through different focusing masks. The telescope (92 mm, f/6.65), camera and air are the same for all of them. Choose the masks, then move the slider to put the star out of focus and compare how clearly each mask shows it. "One arm enlarged" shows the upper arm, away from the star, about three times larger.</p>
 </header>
 
 <div class="controls">
 <div class="set"><button id="toggle" class="go" aria-expanded="false" aria-controls="picker">Choose masks</button><span id="count" role="status"></span></div>
-<div class="set"><div role="group" aria-label="Star" id="views"><button data-v="full">Bright star, whole pattern</button><button data-v="inner">Fainter star, center only</button></div></div>
+<div class="set"><div role="group" aria-label="Star" id="views"><button data-v="full">Bright star, whole pattern</button><button data-v="arm">Bright star, one arm enlarged</button><button data-v="inner">Fainter star, center only</button></div></div>
 <div class="set"><span id="dl">Mask design</span><div role="group" aria-labelledby="dl" id="designs"><button data-d="corner">In the corner</button><button data-d="beside">Beside the star</button><button data-d="hidden">Hidden</button></div></div>
 </div>
 
@@ -87,7 +87,7 @@ dialog .close{display:block;margin:14px 0 0 auto}
 <section class="about">
 <h2>All the masks</h2>
 <p>Each mask has two scores, and lower is better for both:</p>
-<p><b>By eye:</b> how far out of focus a fainter star must be before the picture clearly changes. This is calculated with a formula, not measured with people. For bright stars, the Trifork and the Bahtinov score about the same.</p>
+<p><b>By eye:</b> how far out of focus a fainter star must be before the picture clearly changes. This is calculated with a formula, not measured with people. It looks at the center of the pattern. Masks that are read at the ends of the arms, such as the Close Carey, score badly here but work well on bright stars. For those, use the view "Bright star, one arm enlarged".</p>
 <p><b>By software:</b> the smallest focus error a program could measure from one picture of a faint star.</p>
 <p>For this telescope, a star within 59 µm of perfect focus still looks sharp. Names in red are new ideas from this project. The others already existed.</p>
 <p>The live simulator can draw some of these masks. Choose Edit to open a mask there and change its design.</p>
@@ -109,29 +109,29 @@ dialog .close{display:block;margin:14px 0 0 auto}
 <script>
 {
 const $ = id => document.getElementById(id);
-const DEFAULT = ["known_bahtinov", "trifork"], DESIGNS = ["corner", "beside", "hidden"];
+const DEFAULT = ["known_bahtinov", "close_carey", "trifork"], DESIGNS = ["corner", "beside", "hidden"];
 const ids = f => MASKS.filter(f).map(m => m.id);
-const QUICK = [["Bahtinov and Trifork", DEFAULT], ["All", ids(() => true)], ["New ideas", ids(m => m.isNew)], ["Existing masks", ids(m => !m.isNew)], ["None", []]];
+const QUICK = [["Suggested", DEFAULT], ["For long arms", ["known_bahtinov", "close_carey", "narrow", "four_lines", "longfork", "known_carey"]], ["All", ids(() => true)], ["New ideas", ids(m => m.isNew)], ["Existing masks", ids(m => !m.isNew)], ["None", []]];
 
 // What is shown. All of it is kept in the address, so that a link shows the same thing:
-// ?masks=arc,zipper (or all, or none) &view=faint &z=-40 &design=beside
+// ?masks=arc,zipper (or all, or none) &view=faint (or arm) &z=-40 &design=beside
 const q = new URLSearchParams(location.search), list = q.get("masks");
 let chosen = list === "none" ? [] : list === "all" ? ids(() => true) : [...new Set((list || "").split(","))].filter(id => Object.hasOwn(maskById, id));
 if (!chosen.length && list !== "none") chosen = [...DEFAULT];
-let view = q.get("view") === "faint" ? "inner" : "full";
+let view = {faint: "inner", arm: "arm"}[q.get("view")] || "full";
 let design = DESIGNS.includes(q.get("design")) ? q.get("design") : "corner";
-const toStep = v => Math.round(Math.max(-200, Math.min(200, v)) / VIEWS[view].step) * VIEWS[view].step || 0;
+const toStep = v => Math.round(Math.max(-VIEWS[view].far, Math.min(VIEWS[view].far, v)) / VIEWS[view].step) * VIEWS[view].step || 0;
 let z = toStep(q.has("z") ? +q.get("z") || 0 : 60);
 
 // Edit opens the live simulator with this mask, next to another mask from the comparison.
 const editLink = id => {
   const other = [...chosen, ...DEFAULT].find(o => o !== id && maskById[o].live);
-  return `live.html?left=${id}&right=${other}&z=${z}${view === "inner" ? "&view=faint" : ""}`;
+  return `live.html?left=${id}&right=${other}&z=${z}${{inner: "&view=faint", arm: "&view=arm"}[view] || ""}`;
 };
 const save = () => {
   const p = [], all = chosen.length === MASKS.length;
   if (chosen.join() !== DEFAULT.join()) p.push("masks=" + (all ? "all" : chosen.join() || "none"));
-  if (view === "inner") p.push("view=faint");
+  if (view !== "full") p.push("view=" + (view === "arm" ? "arm" : "faint"));
   if (z !== 60) p.push("z=" + z);
   if (design !== "corner") p.push("design=" + design);
   try { history.replaceState(null, "", location.pathname + (p.length ? "?" + p.join("&") : "")); } catch {}
@@ -229,7 +229,7 @@ let waiting = 0;
 const show = () => {
   $("zt").textContent = focusText(z);
   $("zone").textContent = Math.abs(z) <= 59 ? "close enough to look sharp" : "out of focus";
-  $("z").step = VIEWS[view].step; $("z").value = z; $("z").setAttribute("aria-valuetext", focusText(z));
+  $("z").max = VIEWS[view].far; $("z").min = -VIEWS[view].far; $("z").step = VIEWS[view].step; $("z").value = z; $("z").setAttribute("aria-valuetext", focusText(z));
   for (const b of $("views").children) b.setAttribute("aria-pressed", b.dataset.v === view);
   for (const b of $("designs").children) b.setAttribute("aria-pressed", b.dataset.d === design);
   $("stage").dataset.design = design;

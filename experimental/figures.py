@@ -51,10 +51,12 @@ STRIPS = {
     "fork_cross": ("Fork cross", lambda: M.fork_cross(3)), "triangle": ("Triangle", M.triangle),
     "seagull": ("Seagull", M.seagull), "chevron": ("Chevron", M.chevron),
     "bead": ("Bead on a wire", M.bead), "bead_cross": ("Bead cross", M.bead_cross),
-    "spiral": ("Spiral", M.spiral), "arc_s": ("S-arcs (blind)", M.arc_s),
+    "spiral": ("Spiral", M.spiral), "arc_s": ("S-arcs", M.arc_s),
     "sunburst": ("Sunburst", M.sunburst),
     "trifork_arcs": ("Curved Trifork", lambda: M.tripod(rho=400)),
     "longfork": ("Long-arm Trifork (1°)", M.longfork),
+    "close_carey": ("Close Carey", M.close_carey), "narrow": ("Narrow Bahtinov (2°)", M.narrow),
+    "four_lines": ("Four lines", M.four_lines),
     "ten_arms": ("Ten arms", lambda: M._wedges(10, 4, 2.55)), "trifork": ("Trifork", M.trifork),
 }
 
