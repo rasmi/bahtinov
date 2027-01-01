@@ -1,4 +1,4 @@
-# Push a tag such as v1.0 to publish a release with the files to print and cut:
+# Update .github/release-notes.md, then push a tag such as v1.0 to publish a release with the files to print and cut:
 #   git tag v1.0 && git push origin v1.0
 name: Release
 
@@ -28,4 +28,5 @@ jobs:
         run: |
           cd output/stowaway92
           gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+            --notes-file "$GITHUB_WORKSPACE/.github/release-notes.md" \
             *.stl *.step *.dxf *.svg drawing.png gcode/*.gcode
