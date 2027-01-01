@@ -5,7 +5,8 @@ exists, more than a dozen new ideas, a test bench that scores them all the same 
 what came out. **Everything here is simulated. Nothing has been tried on a real
 star yet.**
 
-[Try the masks and take the blind test](https://rasmi.github.io/bahtinov/)
+[Try the masks and take the blind test](https://rasmi.github.io/bahtinov/), or
+[change them yourself in the live simulator](https://rasmi.github.io/bahtinov/live.html).
 
 ## The short version
 
@@ -232,7 +233,7 @@ some pages couldn't be opened, so treat "new" as "not found".
 | `masks.py`, `bench.py`, `score.py` | Every mask, the bench and the table above. |
 | `field.py`, `field_score.py` | The bright-star view and its scores. |
 | `stress.py`, `optimize.py` | Stress tests and the optimizer (which also needs `jax`). |
-| `figures.py`, `site/` | The pictures and the web page. |
+| `figures.py`, `site/` | The pictures and the web page. `site/sim.js` is the same simulation on the graphics card. For seven masks, its pictures match `bench.py` to within 0.1 % of the star's peak (1.3 % for the Zipper). |
 
 The cap has a small engraved triangle on the front rim. Always fit it the same way
 round: turning the mask by 60° swaps the two Ys.

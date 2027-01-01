@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live focus mask simulator</title>
+<meta name="description" content="Change a telescope focusing mask and see the star image it makes, simulated live on your graphics card.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;750&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a0808;--panel:#181112;--ink:#f6efec;--soft:#b9a9a5;--red:#ff5d4d;--line:#3a2a2a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin-inline:auto;padding:clamp(20px,3vw,40px) 16px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05;font-weight:750;margin:0 0 8px}
+p{max-width:68ch;margin:0 0 14px}a{color:var(--ink);text-underline-offset:3px}
+canvas{display:block;width:100%;background:#000;border-radius:6px}
+button,select{font:600 16px Archivo,system-ui,sans-serif;min-height:46px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 14px}
+button{cursor:pointer}[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2vw,24px)}
+.pair select{width:100%;margin-bottom:8px;padding:0 8px}
+.own{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:14px;align-items:start;margin-top:10px}
+.own canvas{border-radius:50%}
+.focus{position:sticky;bottom:0;background:var(--bg);border-block:1px solid var(--line);padding:10px 0;margin-block:16px;z-index:1}
+.sky{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:6px 28px}
+label{display:block;font-weight:600}label span{display:flex;justify-content:space-between;gap:10px}label b{color:var(--red);font-weight:600}
+input[type=range]{width:100%;height:40px;accent-color:var(--red);display:block}
+.sky select{width:100%}.check{display:flex;align-items:center;gap:10px;min-height:46px}.check input{width:22px;height:22px;accent-color:var(--red)}
+#state{color:var(--soft);min-height:1.5em}
+@media(max-width:620px){.own{grid-template-columns:minmax(0,1fr)}.own canvas{width:96px;grid-row:1}}
+</style>
+</head>
+<body>
+<main>
+<h1>Change the mask, see the star</h1>
+<p>Each picture is calculated live on your graphics card, for a 92 mm f/6.65 telescope. It starts rough and sharpens as more colors of light are added. <a href="./">Back to the comparison and blind test</a></p>
+<div class="row" role="group" aria-label="View"><button id="bright" aria-pressed="true">Bright star, full arms</button><button id="faint" aria-pressed="false">Fainter star, close up</button><button id="sweep" aria-pressed="false">Sweep through focus</button></div>
+<div class="pair" id="pair"></div>
+<div class="focus"><label for="z"><span>Focus <b id="zv"></b></span></label><input id="z" type="range" min="-300" max="300" step="5" value="60"></div>
+<div class="sky" id="sky"></div>
+<p id="state" role="status"></p>
+</main>
+<script type="module">
+import {Sim, response} from "./sim.js";
+const $ = id => document.getElementById(id);
+// name, number in sim.js, sliders: [label, unit, min, max, step, start]
+const TILT = (v, max = 30) => ["Tilt", "°", 0, max, .25, v], PITCH = v => ["Slot width", " mm", .6, 4, .025, v];
+const TYPES = [
+  ["Bahtinov", 0, [TILT(18), PITCH(1.7), ["Outer slots ÷ middle slots", "", .4, 1.2, .05, .75]]],
+  ["Trifork", 1, [TILT(3.5, 12), PITCH(1.275), ["Arms", "", 2, 14, 4, 6]]],
+  ["Long-arm Trifork", 1, [TILT(1, 12), PITCH(1.275), ["Arms", "", 2, 14, 4, 6]]],
+  ["tri-Bahtinov", 3, [TILT(18), PITCH(1.7)]],
+  ["Fork cross", 2, [TILT(3, 12), PITCH(1.275)]],
+  ["Zipper", 4, [null, ["Left slot width", " mm", .8, 5, .05, 2.55]]],
+  ["Arcs", 5, [["Slot radius", " mm", 100, 2000, 20, 600], PITCH(1.7)]],
+  ["Bead on a wire", 6, [null, PITCH(1.7)]],
+  ["No mask", 7, []]];
+const LIGHTS = {"Luminance (400–700 nm)": [400, 700], "Red (600–690 nm)": [600, 690], "Green (500–580 nm)": [500, 580], "Blue (410–500 nm)": [410, 500], "H-alpha (7 nm)": [652.8, 659.8], "OIII (7 nm)": [497.2, 504.2]};
+const SKY = [["light", "Star brightness", 6, 10, .1, 8.6, v => v < 7 ? "faint" : v < 8.2 ? "medium" : v < 9.2 ? "bright" : "very bright"], ["seeing", "Seeing", 1, 6, .1, 2.5, v => `${(+v).toFixed(1)}″`],
+  ["stretch", "Stretch", .3, 3, .1, 2.3, v => v < .7 ? "nearly linear" : v < 1.7 ? "gentle" : "strong"], ["span", "Zoom", 60, 480, 4, 400, v => `${v} pixels across`]];
+const range = (id, name, lo, hi, step, v) => `<label for="${id}"><span>${name} <b id="${id}-v"></b></span></label><input id="${id}" type="range" min="${lo}" max="${hi}" step="${step}" value="${v}">`;
+
+$("pair").innerHTML = [0, 1].map(i => `<div><select id="m${i}" aria-label="Mask ${i + 1}">${TYPES.map((t, n) => `<option value="${n}">${t[0]}</option>`).join("")}</select><canvas id="c${i}" width="800" height="800"></canvas><div class="own"><div id="o${i}"></div><canvas id="s${i}" width="240" height="240"></canvas></div></div>`).join("");
+$("sky").innerHTML = SKY.map(([id, n, a, b, s, v]) => `<div>${range(id, n, a, b, s, v)}</div>`).join("") +
+  `<div><label for="color">Light</label><select id="color">${Object.keys(LIGHTS).map(k => `<option>${k}</option>`).join("")}</select></div><label class="check"><input type="checkbox" id="noisy" checked>Camera noise</label>`;
+$("m0").value = 0; $("m1").value = 1;
+
+let sim, acc, optics = 1, display = 1, sweeping = false, glow = .015;
+const fail = e => { $("state").textContent = `The live simulation can't run here. ${e.message} The comparison page works without it.`; };
+const mask = i => { const t = TYPES[$("m" + i).value], k = [0, 0, 0, 0]; t[2].forEach((s, j) => { if (s) k[j] = +$(`k${i}${j}`).value; }); k[1] *= 2; return {kind: t[1], k}; };
+const words = () => {
+  const z = +$("z").value; $("zv").textContent = z ? `${z > 0 ? "+" : "−"}${Math.abs(z)} µm` : "in focus";
+  for (const [id, , , , , , f] of SKY) $(id + "-v").textContent = f($(id).value);
+  for (const i of [0, 1]) TYPES[$("m" + i).value][2].forEach((s, j) => { if (s) $(`k${i}${j}-v`).textContent = $(`k${i}${j}`).value + s[1]; });
+};
+const optic = () => { optics++; words(); wake(); }, shown = () => { display++; words(); wake(); };
+const own = i => { $("o" + i).innerHTML = TYPES[$("m" + i).value][2].map((s, j) => s ? range(`k${i}${j}`, s[0], ...s.slice(2)) : "").join("");
+  for (const e of $("o" + i).querySelectorAll("input")) e.oninput = optic; };
+for (const i of [0, 1]) { own(i); $("m" + i).onchange = () => { own(i); optic(); }; }
+$("z").oninput = () => { stop(); optic(); }; $("color").onchange = optic; $("noisy").onchange = shown;
+for (const [id] of SKY) $(id).oninput = shown;
+const preset = (b, v) => { $("bright").setAttribute("aria-pressed", b); $("faint").setAttribute("aria-pressed", !b); glow = b ? .015 : 0;
+  for (const k in v) $(k).value = v[k]; shown(); };
+$("bright").onclick = () => preset(true, {light: 8.6, stretch: 2.3, span: 400}); $("faint").onclick = () => preset(false, {light: 6.2, stretch: 1.2, span: 96});
+const stop = () => { sweeping = false; $("sweep").setAttribute("aria-pressed", false); };
+$("sweep").onclick = () => { if (sweeping) return stop(); sweeping = true; t0 = performance.now(); $("sweep").setAttribute("aria-pressed", true); wake(); };
+
+// Work in short batches and wait for the card between them, so the page stays responsive.
+const frame = () => new Promise(r => requestAnimationFrame(r));
+const settle = async () => { const g = sim.g, f = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); g.flush();
+  for (;;) { await frame(); const s = g.clientWaitSync(f, 0, 0); if (s !== g.TIMEOUT_EXPIRED) break; } g.deleteSync(f); };
+const GOLD = 0.6180339887498949, FULL = +new URLSearchParams(location.search).get("pairs") || 72;   // pairs of wavelengths in a finished picture; ?pairs=8 for slow machines
+let busy = false, batch = 2, t0 = 0;
+const wake = () => { if (sim && !busy) loop().catch(fail).finally(() => busy = false); };
+const loop = async () => {
+  busy = true;
+  let done = -1, drawn = -1, pairs = 0, job;
+  for (;;) {
+    if (sweeping && pairs >= FIRST()) { $("z").value = 5 * Math.round(30 * Math.sin((performance.now() - t0) / 1600)); optics++; words(); }
+    // A change restarts the picture, but only once the last one was good enough to show.
+    if (optics !== done && (pairs === 0 || pairs >= FIRST())) {
+      done = optics; pairs = 0; acc.forEach(a => sim.reset(a));
+      const [lo, hi] = LIGHTS[$("color").value], ms = [mask(0), mask(1)];
+      job = {ms, z: +$("z").value, lo, hi}; ms.forEach((m, i) => sim.slots(m, $("s" + i)));
+    }
+    const t = performance.now();
+    if (pairs < FULL) {
+      const n = Math.min(batch, FULL - pairs);
+      for (let b = 0; b < n; b++) { const q = pairs + b, l = [2 * q, 2 * q + 1].map(i => job.lo + (job.hi - job.lo) * ((.5 + i * GOLD) % 1)), w = l.map(response);
+        job.ms.forEach((m, i) => sim.add(acc[i], m, job.z, l, w)); }
+      pairs += n;
+    }
+    if (pairs >= FIRST() || drawn !== display) {
+      drawn = display; const light = 10 ** $("light").value;
+      const s = {seeing: +$("seeing").value, glow, light, white: Math.min(6e4, Math.max(1500, light / 1000)), stretch: 10 ** $("stretch").value, noisy: $("noisy").checked, span: +$("span").value};
+      acc.forEach((a, i) => sim.draw(a, $("c" + i), s));
+    }
+    await settle();
+    const ms = performance.now() - t; batch = Math.max(1, Math.min(24, Math.round(batch * Math.max(.5, Math.min(2, 30 / ms)))));
+    $("state").textContent = pairs < FULL ? "Sharpening…" : "Finished.";
+    if (pairs >= FULL && done === optics && drawn === display && !sweeping) return;
+  }
+};
+const FIRST = () => batch < 2 ? 4 : 12;
+words();
+try { sim = new Sim(); acc = [sim.begin(), sim.begin()]; sim.canvas.addEventListener("webglcontextlost", () => fail(Error("The graphics card stopped responding. Reload the page to try again."))); window.ready = true; wake(); } catch (e) { fail(e); }
+</script>
+</body>
+</html>
