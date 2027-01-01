@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 from pathlib import Path
 
 import cadquery as cq
@@ -26,6 +27,9 @@ from matplotlib.path import Path as MPath
 from shapely.geometry import Polygon
 
 import mask as M
+
+# Fixed dates and IDs in the DXF, so that the same input gives the same bytes.
+ezdxf.options.write_fixed_meta_data_for_testing = True
 
 ROOT = Path(__file__).resolve().parent.parent
 # The parameters that change the diffraction simulation.
@@ -197,6 +201,9 @@ def write_cap_dxf(p: M.Params, path: Path):
             _dxf_edge(msp, e, "GRATING")
     for d in (p.cap_outer_diameter, p.aperture):
         msp.add_circle((0, 0), d / 2, dxfattribs={"layer": "REFERENCE"})
+    # ezdxf adds these two object types from a set, so in random order. Add them first.
+    for name in ("ACDBPLACEHOLDER", "LAYOUT"):
+        doc.classes.add_class(name)
     doc.saveas(path)
 
 
@@ -282,6 +289,15 @@ def _stl(shape: cq.Workplane, path: Path):
     cq.exporters.export(shape, str(path), tolerance=0.01, angularTolerance=0.1)
 
 
+def _step(shape: cq.Workplane, path: Path):
+    cq.exporters.export(shape, str(path))
+    # Same input, same bytes: replace the time of export with a fixed one.
+    text, n = re.subn(r"(FILE_NAME\('[^']*',)'[^']*'", r"\1'2000-01-01T00:00:00'",
+                      path.read_text(), count=1)
+    assert n == 1, "no timestamp in the STEP header"
+    path.write_text(text)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("config")
@@ -299,7 +315,7 @@ def main():
     # printed cap
     cap = printed_cap(p)
     _stl(cap, out / "cap_print.stl")
-    cq.exporters.export(cap, str(out / "cap_print.step"))
+    _step(cap, out / "cap_print.step")
     _stl(fit_test_ring(p), out / "fit_test_ring.stl")
 
     # CNC: grating cut into the existing dust cap
