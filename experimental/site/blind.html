@@ -54,8 +54,8 @@ footer{padding-top:0}
 // how far out of focus the stars are, in um: multiples of 10, up to 100 for the bright star
 // (arm and full) and up to 200 for the fainter star (inner). "reps" is how many stars each mask gets for each size.
 const TESTS = [
-  {name: "bright stars, upper arm", view: "arm", masks: ["known_bahtinov", "twin_lines", "four_lines", "close_carey"], sizes: [10, 20, 30, 50], reps: 3},
-  {name: "bright stars, whole pattern", view: "full", masks: ["known_bahtinov", "twin_lines", "four_lines", "trifork"], sizes: [20, 30, 50, 80], reps: 3},
+  {name: "bright stars, upper arm", view: "arm", masks: ["known_bahtinov", "dark_lines", "six_degree", "five_lines"], sizes: [10, 20, 30, 50], reps: 3},
+  {name: "bright stars, whole pattern", view: "full", masks: ["known_bahtinov", "dark_lines", "six_degree", "five_lines"], sizes: [20, 30, 50, 80], reps: 3},
   {name: "fainter stars", view: "inner", masks: ["known_bahtinov", "trifork"], sizes: [10, 20, 30, 50], reps: 4}];
 
 const $ = id => document.getElementById(id);

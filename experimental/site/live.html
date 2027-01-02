@@ -41,9 +41,10 @@ import {Sim, response} from "./sim.js?v=dev";
 const $ = id => document.getElementById(id);
 // The kinds of mask that sim.js can draw. kind: its number in sim.js. Each slider: which of
 // the mask's settings in sim.js (k) it changes, label, unit, min, max, step.
+const STRIP = [3, "Closed strip in the middle", " mm", 1, 60, .2];
 const TILT = (max = 30) => [0, "Tilt", "°", 0, max, .25], PITCH = [1, "Slot width", " mm", .6, 4, .025];
 const FAMILIES = {
-  bahtinov: {kind: 0, sliders: [TILT(), PITCH, [2, "Width of the tilted slots, compared with the others", "", .4, 1.2, .05]]},
+  bahtinov: {kind: 0, sliders: [TILT(), PITCH, [2, "Width of the tilted slots, compared with the others", "", .4, 1.2, .05], STRIP]},
   fork: {kind: 1, sliders: [TILT(12), PITCH, [2, "Number of arms", "", 2, 14, 4]]},
   fork_cross: {kind: 2, sliders: [TILT(12), PITCH]},
   tri_bahtinov: {kind: 3, sliders: [TILT(), PITCH]},
@@ -52,6 +53,7 @@ const FAMILIES = {
   bead: {kind: 6, sliders: [PITCH]},
   carey: {kind: 8, sliders: [[0, "Angle of the arms", "°", 1, 30, .25], PITCH, [2, "Angle between the two X shapes", "°", 0, 4, .05]]},
   four_lines: {kind: 9, sliders: [[0, "Angle between lines", "°", .5, 6, .1], PITCH]},
+  dark_lines: {kind: 10, sliders: [[0, "Angle of the dark lines", "°", .5, 8, .25], PITCH, [2, "Gap in focus", "°", 0, 2, .05], STRIP]},
   none: {kind: 7, sliders: []}};
 // The masks to choose from: every mask in masks.js with a "live" line. start: its original design.
 const TYPES = Object.fromEntries([...MASKS.filter(m => m.live), {id: "none", name: "No mask", live: ["none"]}].map(m =>

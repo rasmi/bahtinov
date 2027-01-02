@@ -87,7 +87,7 @@ dialog .close{display:block;margin:14px 0 0 auto}
 <section class="about">
 <h2>All the masks</h2>
 <p>Each mask has two scores, and lower is better for both:</p>
-<p><b>By eye:</b> how far out of focus a fainter star must be before the picture clearly changes. This is calculated with a formula, not measured with people. It looks at the center of the pattern. Masks that are read at the ends of the arms, such as Twin lines, score badly here but work well on bright stars. For those, use one of the two bright star views.</p>
+<p><b>By eye:</b> how far out of focus a fainter star must be before the picture clearly changes. This is calculated with a formula, not measured with people. It looks at the center of the pattern. Masks that are read at the ends of the arms, such as Dark lines, score badly here but work well on bright stars. For those, use one of the two bright star views.</p>
 <p><b>By software:</b> the smallest focus error a program could measure from one picture of a faint star.</p>
 <p>For this telescope, a star within 59 µm of perfect focus still looks sharp. Names in red are new ideas from this project. The others already existed.</p>
 <p>The live simulator can draw some of these masks. Choose Edit to open a mask there and change its design.</p>
@@ -109,9 +109,9 @@ dialog .close{display:block;margin:14px 0 0 auto}
 <script>
 {
 const $ = id => document.getElementById(id);
-const DEFAULT = ["known_bahtinov", "twin_lines", "trifork"], DESIGNS = ["corner", "beside", "hidden"];
+const DEFAULT = ["known_bahtinov", "dark_lines"], DESIGNS = ["corner", "beside", "hidden"];
 const ids = f => MASKS.filter(f).map(m => m.id);
-const QUICK = [["Suggested", DEFAULT], ["For long arms", ["known_bahtinov", "twin_lines", "four_lines", "close_carey", "narrow", "longfork"]], ["All", ids(() => true)], ["New ideas", ids(m => m.isNew)], ["Existing masks", ids(m => !m.isNew)], ["None", []]];
+const QUICK = [["Suggested", DEFAULT], ["For long arms", ["known_bahtinov", "dark_lines", "six_degree", "five_lines", "four_lines", "twin_lines"]], ["All", ids(() => true)], ["New ideas", ids(m => m.isNew)], ["Existing masks", ids(m => !m.isNew)], ["None", []]];
 
 // What is shown. All of it is kept in the address, so that a link shows the same thing:
 // ?masks=arc,zipper (or all, or none) &view=faint (or arm) &z=-40 &design=beside

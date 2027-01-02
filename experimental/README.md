@@ -22,10 +22,10 @@ simulations used to compare them, and the results.
   that area is overexposed on a bright star.
 * **The Trifork is less affected by flaws in the telescope and by moving air.** These
   can make a Bahtinov look out of focus when it isn't.
-* **For the long arms of a bright star, the best design is called Twin lines.** Each arm
-  is two lines right next to each other. Out of focus, one becomes thin and bright and the
-  other wide and dim. At 20 µm out of focus, their brightness differs by up to 29 %. In
-  our Bahtinov, the gaps next to the middle line differ by about 1 %. See
+* **For the long arms of a bright star, the best design is called Dark lines.** Each arm is
+  a wide band of light with two narrow dark gaps in it. In focus, the two gaps look the
+  same. Out of focus, one closes and disappears, and the other opens and gets darker. It is
+  simulated only, and it needs a very bright star. See
   [Designs for the ends of the arms](#designs-for-the-ends-of-the-arms).
 * **For software, the Bahtinov is already close to the best possible.** A computer
   search over all kinds of shapes reduced the measurement error by only about 20 %.
@@ -90,9 +90,12 @@ For this telescope, a star within 59 µm of perfect focus still looks sharp.
 | Curved Trifork | 18 | 0.51 | No better than straight slots |
 | Fork cross | 18 | 0.48 | Almost as good; a Y is easier to recognize |
 | Y-mask (existing) | 23 | 1.22 | 41 if 16 pixels around the star are ignored |
+| Five lines | 27 | 0.63 | Designed for bright stars |
 | Tri-Bahtinov (existing) | 28 | 0.44 | Good, but there are 18 lines to look at |
 | Scissors | 29 | 0.54 | The Trifork is made of three of these |
 | Triangle | 31 | 0.45 | The triangle is very small |
+| Dark lines | 36 | 0.85 | Designed for bright stars |
+| 6° Bahtinov | 38 | 0.59 | Designed for bright stars |
 | Zipper cross | 39 | 0.45 | |
 | Arcs | 44 | 0.63 | |
 | Zipper | 50 | 0.53 | |
@@ -162,9 +165,55 @@ People need a difference of about 4 % in distance to notice it, under good condi
 ([study](https://www.sciencedirect.com/science/article/pii/S0042698996002027)). So with
 our Bahtinov, compare the gaps as close to the star as you can see them clearly.
 
-No slot pattern can make the lines move much further (see point 2 above). But lines that
-are close together make the same movement easier to see. These designs use that:
+No slot pattern can make the lines move much further (see point 2 above). At 50 µm out of
+focus, two lines can move at most 1.7 pixels apart, which looks about 4 arcminutes wide in
+the SmartEye. So the same small movement has to cause a more visible change.
 
+### Dark lines
+
+![Dark lines mask](site/masks/dark_lines.png)
+
+In a Bahtinov, the middle line moves between two outer lines, and one gap gets smaller
+while the other gets larger. But the gaps are so wide that a small movement hardly changes
+them. Dark lines has the same three parts, with almost no gaps:
+
+* The slots on the left half turn gradually, from 2.45° at the middle to 0° at the top and
+  bottom. They draw a wide band of light instead of a line.
+* The slots on the right half turn from 2.55° to 5°. They draw a band on each side of the
+  first one.
+* Between the bands are two gaps of 0.1°, which look like two thin dark lines.
+
+Out of focus, the middle band moves sideways. It covers one gap and opens the other. This
+table shows how much darker each gap is than the light around it, 250 pixels from the star:
+
+| | Left gap | Right gap |
+|---|---|---|
+| In focus | 32 % darker | 32 % darker |
+| 20 µm out of focus | 19 % darker | 44 % darker |
+| 50 µm out of focus | 11 % brighter | 58 % darker |
+
+In the other direction, left and right are swapped. Claude looked at six pictures of this
+mask at SmartEye size without the answers, 10, 20 and 30 µm out of focus, and named the
+direction correctly for all six. Claude doesn't see like a person, so please try the
+[blind test](https://rasmi.github.io/bahtinov/blind.html).
+
+Weak points:
+
+* The light is spread over a wide band, so the arms are much dimmer than lines. It needs a
+  very bright star.
+* The gap angle is only 0.1°, so the slots must be cut accurately. If one half of the
+  mask is turned slightly, that makes one gap wider in the upper arm and the other one wider in the lower arm. A focus
+  error widens the same side in both. So compare the upper and lower arm to check the mask.
+* The slots are 0.85 mm wide, which is narrower than in our Bahtinov.
+
+### Other designs
+
+* **6° Bahtinov.** The outer lines are 6° from the middle line instead of 18°, so the gaps
+  are three times smaller. A closed strip, 24 mm wide, down the middle of the mask makes the
+  lines move about 20 % further. 200 pixels from the star and 50 µm out of focus, the gaps
+  are 20.0 and 22.1 pixels, a difference of 10 %, compared with 3 % for our Bahtinov.
+* **Five lines.** The lines are 6° apart, with four gaps next to each other. Out of focus,
+  the gaps become wide, narrow, wide, narrow.
 * **Twin lines.** Each long arm is two lines, right next to each other. Each of these is
   made of two thinner lines that overlap, one from the left half of the mask and one from
   the right half. In focus, the two look the same. Out of focus, one becomes thin and
@@ -204,13 +253,14 @@ Claude looked at six pictures of each mask at SmartEye size, without the answers
 Claude doesn't see like a person, so please try the
 [blind test](https://rasmi.github.io/bahtinov/blind.html).
 
-These designs have weak points too:
+These other designs have weak points too:
 
 * They need a bright star. Close to the star, the lines run into each other.
 * Twin lines is affected more by astigmatism in the telescope than our Bahtinov: a small
   flaw (0.03 waves) gives an error of about 12 µm, compared with 8.5 µm.
 * The slots must be cut at accurate angles. In Twin lines, the slots on the left and the
   right differ by only 0.4°.
+* A person who tried the simulated pictures of Twin lines could hardly see the change.
 
 ## How the design was found
 
@@ -246,9 +296,12 @@ from the star.
 **Curved Trifork.** The same with curved slots.
 ![](out/trifork_arcs.png)
 
-**Twin lines, Close Carey, Narrow Bahtinov and Four lines.** See
+**Dark lines, 6° Bahtinov, Five lines, Twin lines, Close Carey, Narrow Bahtinov and Four lines.** See
 [Designs for the ends of the arms](#designs-for-the-ends-of-the-arms). These pictures show
 only the center of the pattern, which is not where these masks work best.
+![](out/dark_lines.png)
+![](out/six_degree.png)
+![](out/five_lines.png)
 ![](out/twin_lines.png)
 ![](out/close_carey.png)
 ![](out/narrow.png)

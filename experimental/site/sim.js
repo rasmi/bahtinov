@@ -22,12 +22,14 @@ bool fork(vec2 p, float n, float tilt, float pitch) {
   }
   return false;
 }
+const float R2 = ${(D / 2) ** 2}.;
+float quarter(float y, float x0) { y = clamp(y, 0., sqrt(R2 - x0 * x0)); return .5 * (y * sqrt(R2 - y * y) + R2 * asin(y / sqrt(R2))) - x0 * y; }   // open area below y
 bool isOpen(vec2 p) {
   float g = 1.3;
   if (dot(p, p) > ${(D / 2) ** 2}.) return false;
-  if (kind == 0) {                                              // Bahtinov: tilt, pitch, fine/coarse
-    if (p.x < -g) return grating(p, 0., k.y);
-    return p.x > g && abs(p.y) > g && grating(p, sign(p.y) * k.x, k.y * k.z);
+  if (kind == 0) {                                              // Bahtinov: tilt, pitch, fine/coarse, closed strip
+    if (p.x < -k.w / 2.) return grating(p, 0., k.y);
+    return p.x > k.w / 2. && abs(p.y) > g && grating(p, sign(p.y) * k.x, k.y * k.z);
   }
   if (kind == 1) return fork(p, k.z, k.x, k.y);                 // Trifork: tilt, pitch, arms
   if (kind == 2) {                                              // fork cross: tilt, pitch
@@ -50,6 +52,14 @@ bool isOpen(vec2 p) {
   if (kind == 4) return abs(p.x) > g && grating(p, 0., p.x < 0. ? k.y : k.y / 2.);   // zipper
   if (kind == 5) return slots(p.y - p.x * p.x / (2. * k.x), k.y);                    // arcs: radius, pitch
   if (kind == 6) return p.x > g || (p.x < -g && grating(p, 0., k.y));                // bead on a wire
+  if (kind == 10) {                                             // dark lines: angle, pitch, gap, closed strip
+    float x0 = max(.5, k.w / 2.), ay = abs(p.y), y = ay, top = sqrt(R2 - x0 * x0);
+    if (abs(p.x) < x0 || ay < .5) return false;
+    float side = sign(p.x), xc = side * (.45 * ${D / 2}. + x0 / 2.);
+    float t0 = k.x + side * k.z / 2., t1 = side < 0. ? 0. : 2. * k.x;
+    for (int i = 0; i < 3; i++) y = ay - (p.x - xc) * tan(radians(mix(t0, t1, clamp(quarter(y, x0) / quarter(top, x0), 0., 1.))));
+    return slots(y, k.y);
+  }
   if (kind >= 8) {                                              // Carey: tilt, pitch, spacing; four lines: tilt, pitch
     if (min(abs(p.x), abs(p.y)) < .65) return false;
     vec2 s = sign(p);

@@ -24,6 +24,14 @@
 //             FAMILIES in live.html), then the starting value of each of its sliders.
 //             Without it, the mask has no Edit link.
 const MASKS = [
+  {id: "dark_lines", name: "Dark lines", isNew: true, eye: "36 µm", software: "0.85 µm",
+    live: ["dark_lines", 2.5, 0.85, 0.1, 16],
+    text: "For bright stars. Each long arm is a wide band of light with two narrow dark gaps in it. In focus, the two gaps look the same. Out of focus, one gap closes and disappears, and the other opens and gets darker. The arms are dimmer than with other masks, so it needs a very bright star."},
+  {id: "six_degree", name: "6° Bahtinov", isNew: true, eye: "38 µm", software: "0.59 µm",
+    live: ["bahtinov", 6, 0.85, 1, 24],
+    text: "You read it like a Bahtinov. The outer lines are 6° from the middle line instead of 18°, so the gaps are three times smaller. A closed strip down the middle of the mask makes the lines move about 20 % further."},
+  {id: "five_lines", name: "Five lines", isNew: true, eye: "27 µm", software: "0.63 µm",
+    text: "Five lines, 6° apart, with four gaps next to each other. In focus, the left and right sides match. Out of focus, they become wide, narrow, wide, narrow. In the other direction, the order is reversed."},
   {id: "twin_lines", name: "Twin lines", isNew: true, eye: "more than 90 µm", software: "1.55 µm",
     live: ["carey", 1.5, 1.275, 0.4],
     text: "For bright stars. Each long arm is two lines, right next to each other. In focus, the two lines look the same. Out of focus, one becomes thin and bright, and the one next to it becomes wide and dim. It is a Carey mask with very small angles."},
@@ -31,7 +39,7 @@ const MASKS = [
     live: ["carey", 8, 1.275, 0.6],
     text: "For bright stars. A Carey mask whose two X shapes are only 0.6° apart, so they look like one X. In focus, all four arms look the same. Out of focus, the two arms on one side become thin and bright, and the two on the other side become wide and dim."},
   {id: "narrow", name: "Narrow Bahtinov", isNew: true, eye: "more than 90 µm", software: "1.05 µm",
-    live: ["bahtinov", 2, 1.275, 1],
+    live: ["bahtinov", 2, 1.275, 1, 2.6],
     text: "For bright stars. You read it like a Bahtinov, but the outer lines are only 2° from the middle line. The gaps are small, so the same movement changes them about ten times as much in percent."},
   {id: "four_lines", name: "Four lines", isNew: true, eye: "more than 90 µm", software: "0.98 µm",
     live: ["four_lines", 2, 1.275],
@@ -84,7 +92,7 @@ const MASKS = [
   {id: "known_ymask", name: "Y-mask", isNew: false, eye: "23 µm", software: "1.22 µm",
     text: "Three bars and no slots, designed by Chris Lord. The change is close to the star, so its score depends on how much glare there is. With more glare it scores 41 µm."},
   {id: "known_bahtinov", name: "Bahtinov (ours)", short: "Bahtinov", isNew: false, eye: "70 µm", software: "0.50 µm",
-    live: ["bahtinov", 18, 1.7, 0.75],
+    live: ["bahtinov", 18, 1.7, 0.75, 2.6],
     text: "The mask already printed for the Stowaway. In focus, the middle line is exactly halfway between the other two. A standard Bahtinov, with slots of equal width, scores 52 µm by eye."},
   {id: "known_carey", name: "Carey", isNew: false, eye: "79 µm", software: "1.16 µm",
     text: "Makes two X shapes. In focus, they line up."},

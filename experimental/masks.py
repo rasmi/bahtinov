@@ -290,3 +290,39 @@ def twin_lines(th=1.5, e=0.4, p=2.55):
     Each arm is two lines side by side. Out of focus, one gets thin and bright and the
     line right next to it gets wide and dim."""
     return close_carey(th, e, p)
+
+
+def _turning(side, tilt0, tilt1, p, hole, gap):
+    """Half a mask whose slots turn gradually: from +-tilt0 degrees at the middle to
+    +-tilt1 at the top and bottom. It draws a filled wedge of light, equally bright
+    at every angle, instead of a line."""
+    x0 = max(gap / 2, hole)
+    ys = np.linspace(0, R, 2001)
+    w = np.maximum(np.sqrt(np.maximum(R * R - ys ** 2, 0)) - x0, 0)
+    area = np.concatenate([[0], np.cumsum(w[1:] + w[:-1])])
+    xc, sy, ay = side * (0.45 * R + x0 / 2), np.sign(Y), np.abs(Y)
+    y0 = ay.copy()                                   # height of this slot at x = xc
+    for _ in range(12):
+        a = tilt0 + (tilt1 - tilt0) * np.interp(y0, ys, area / area[-1])
+        y0 = ay - (X - xc) * np.tan(T(a))
+    return (side * X > x0) & (ay > gap / 2) & lines(y0, p)
+
+
+def dark_lines(a=2.5, g=0.1, p=1.7, hole=8.0, gap=1.0):
+    """A Bahtinov with almost no gaps. The left half draws a middle wedge of light and
+    the right half draws a wedge on each side of it, `g` degrees away. In focus there are
+    two equal dark lines between them. Out of focus the middle wedge slides sideways:
+    one dark line closes and the other opens."""
+    return _turning(-1, a - g / 2, 0.0, p, hole, gap) | _turning(1, a + g / 2, 2 * a, p, hole, gap)
+
+
+def six_degree(th=6.0, p=1.7, hole=12.0):
+    """A Bahtinov with the outer lines 6 degrees from the middle one, and a closed strip
+    down the middle of the mask so that the lines move further."""
+    return fan([0.0], [-th, th], p, hole)
+
+
+def five_lines(a=6.0, p=1.7, hole=12.0):
+    """Five lines, 6 degrees apart, from the left and right half in turn. Out of focus
+    the gaps become wide, narrow, wide, narrow."""
+    return fan([-2 * a, 0.0, 2 * a], [-a, a], p, hole)

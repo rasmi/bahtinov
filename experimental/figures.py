@@ -55,6 +55,8 @@ STRIPS = {
     "sunburst": ("Sunburst", M.sunburst),
     "trifork_arcs": ("Curved Trifork", lambda: M.tripod(rho=400)),
     "longfork": ("Long-arm Trifork (1°)", M.longfork),
+    "dark_lines": ("Dark lines", M.dark_lines), "six_degree": ("6° Bahtinov", M.six_degree),
+    "five_lines": ("Five lines", M.five_lines),
     "twin_lines": ("Twin lines", M.twin_lines), "close_carey": ("Close Carey", M.close_carey), "narrow": ("Narrow Bahtinov (2°)", M.narrow),
     "four_lines": ("Four lines", M.four_lines),
     "ten_arms": ("Ten arms", lambda: M._wedges(10, 4, 2.55)), "trifork": ("Trifork", M.trifork),

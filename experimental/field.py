@@ -119,7 +119,7 @@ def web(names):
                 print(name, flush=True)
 
 
-def arms(names=("known_bahtinov", "twin_lines", "close_carey", "four_lines", "trifork"), steps=(-50, -20, 0, 20, 50)):
+def arms(names=("known_bahtinov", "dark_lines", "six_degree", "five_lines", "twin_lines"), steps=(-50, -20, 0, 20, 50)):
     """out/arms.png: the upper arm, 60 to 460 pixels from the star, from web()."""
     import matplotlib
     matplotlib.use("Agg")
