@@ -3,250 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Compare focusing masks</title>
-<meta name="description" content="Choose telescope focusing masks and compare simulated star pictures through them, in and out of focus.">
+<title>Focusing masks</title>
+<meta name="description" content="Compare telescope focusing masks on simulated stars, test how well you can focus with them, and change their design.">
+<meta name="theme-color" content="#0a0808">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;750&display=swap">
 <link rel="stylesheet" href="style.css?v=dev">
-<style>
-header,.controls,.work,.about,footer{padding-inline:var(--side)}
-header{padding-top:clamp(16px,2vw,28px)}header p{max-width:125ch}
-.controls{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-bottom:16px}
-.set{display:flex;align-items:center;gap:10px}
-.set>div{display:flex}.set>div button{border-radius:0;margin-left:-1px;padding:4px 14px}
-.set>div button:first-child{border-radius:6px 0 0 6px;margin:0}.set>div button:last-child{border-radius:0 6px 6px 0}
-.set>div button:focus-visible{z-index:1}
-.set>span,#count{color:var(--soft)}
-.work{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
-.picker{background:var(--panel);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;max-height:60vh;max-height:60svh}
-.quick{display:flex;flex-wrap:wrap;gap:6px;padding:12px;border-bottom:1px solid var(--line)}
-.quick button{min-height:40px;padding:0 12px;font-size:15px;background:var(--bg)}
-.list{overflow:auto;padding:0 12px 12px;overscroll-behavior:contain;position:relative}
-fieldset{border:0;margin:0;padding:0}legend{padding:12px 0 6px;font-weight:600;color:var(--soft)}
-.new legend,.new h3{color:var(--red)}
-.pick{display:flex;align-items:center;gap:10px;padding:5px 8px;border-radius:6px;cursor:pointer;line-height:1.25}
-.pick:hover{background:var(--line)}.pick:has(:checked){background:var(--bg)}
-.pick img{width:46px;height:46px;flex:none;background:#000}
-.disc{border-radius:50%;background:#000}
-.pick .star{border-radius:6px;object-fit:cover;object-position:0 75%}
-.stage{display:grid;justify-content:center;gap:14px}
-.tile{container-type:inline-size;margin:0}
-.view{position:relative}
-.view .disc{position:absolute;right:3%;bottom:3%;width:25%;height:auto;display:block;box-shadow:0 0 0 2px var(--line)}
-[data-design=hidden] .tile .disc{display:none}
-[data-design=beside] .view{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
-[data-design=beside] .view .disc{position:static;width:100%;box-shadow:none}
-.cap{display:flex;align-items:center;justify-content:space-between;gap:0 10px;height:46px}
-.cap h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.acts{display:flex;gap:2px;flex:none}
-.acts button,.acts a{display:flex;align-items:center;justify-content:center;min-height:40px;min-width:36px;padding:0 8px;border:0;background:none;font:400 15px Archivo,system-ui,sans-serif;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
-.acts button:hover,.acts a:hover{color:var(--ink)}
-.acts .x{text-decoration:none;font-size:22px}
-@container (max-width:299px){.cap{flex-direction:column;align-items:stretch;justify-content:start;height:70px;padding-top:2px}.acts{margin-inline:-8px}.acts .x{margin-left:auto}}
-.about{padding-block:clamp(28px,4vw,52px) 10px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:28px 32px;margin-top:22px}
-.card{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:start}
-.card .disc{width:96px;height:96px;display:block}
-.info p{margin:4px 0 8px;color:var(--soft)}.info p.s{color:var(--ink);font-weight:600}
-.do{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}.do button{min-height:40px;padding:0 12px;font-size:15px}
-.do a{display:flex;align-items:center;min-height:40px}
-footer{padding-block:20px}
-.dial{padding:8px var(--side) 6px}
-.dial label{display:flex;justify-content:space-between;gap:0 12px;flex-wrap:wrap;font-weight:600}
-dialog{width:min(560px,calc(100vw - 32px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:20px}
-dialog::backdrop{background:#000a}
-dialog .disc{width:min(100%,280px);display:block;margin:0 auto 16px}
-dialog .close{display:block;margin:14px 0 0 auto}
-@media(min-width:960px){
-.work.open{grid-template-columns:300px minmax(0,1fr)}
-.picker{position:sticky;top:10px;max-height:calc(100vh - 112px)}}
-@media(max-width:959px){.set{flex-wrap:wrap}}
-@media(max-width:620px){.set{width:100%}.set>div{width:100%}.set>div button{flex:1;padding:4px 8px;font-size:15px}}
-</style>
 </head>
 <body>
-<nav aria-label="Pages"><a href="./" aria-current="page">Compare</a><a href="blind.html">Blind test</a><a href="live.html">Live simulator</a></nav>
-<header>
-<h1>Compare focusing masks</h1>
-<p>These are simulated pictures of a star seen through different focusing masks. The telescope (92 mm, f/6.65), camera and air are the same for all of them. Choose the masks, then move the slider to put the star out of focus and compare how clearly each mask shows it. "Upper arm" shows the long arms above the star, about as large as you see them in a SmartEye eyepiece.</p>
+<svg hidden>
+<symbol id="i-list" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M12 6h9M12 18h9M12 12h9"/><circle cx="6" cy="12" r="2.5"/></symbol>
+<symbol id="i-mask" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5 7.5h6.5M3.5 12h8M5 16.500h6.500M14 9l5.5-2M14 13l6.5-2M14 17l5.5-2"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7.500h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.7"/><circle cx="9" cy="17" r="2.7"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9.500l6 6 6-6"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M5 5v5h5M5.5 10A7.5 7.5 0 1 1 5 14.5"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path class="fill" d="M8 5.500v13l10.5-6.500z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12" stroke-width="3"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></symbol>
+</svg>
+
+<header id="top">
+<button class="icon" id="masks" aria-controls="drawer" title="Masks"><svg><use href="#i-list"/></svg><span>Masks</span></button>
+<div class="tabs" role="tablist" id="modes"><button role="tab" data-m="compare">Compare</button><button role="tab" data-m="test">Test</button><button role="tab" data-m="simulate">Simulate</button></div>
+<div class="seg" role="group" aria-label="View" id="views"><button data-v="full">Whole</button><button data-v="arm">Upper arm</button><button data-v="inner">Faint star</button></div>
+<div class="right"><button class="icon" id="camera" aria-controls="sky" aria-expanded="false" title="Star and camera"><svg><use href="#i-camera"/></svg></button><button class="icon" id="designs" title="Mask designs"><svg><use href="#i-mask"/></svg></button><a class="icon" href="https://github.com/rasmi/bahtinov/tree/main/experimental" title="Code and write-up"><svg><use href="#i-code"/></svg></a></div>
 </header>
 
-<div class="controls">
-<div class="set"><button id="toggle" class="go" aria-expanded="false" aria-controls="picker">Choose masks</button><span id="count" role="status"></span></div>
-<div class="set"><div role="group" aria-label="Star" id="views"><button data-v="full">Bright star, whole pattern</button><button data-v="arm">Bright star, upper arm</button><button data-v="inner">Fainter star, center only</button></div></div>
-<div class="set"><span id="dl">Mask design</span><div role="group" aria-labelledby="dl" id="designs"><button data-d="corner">In the corner</button><button data-d="beside">Beside the star</button><button data-d="hidden">Hidden</button></div></div>
-</div>
-
-<main class="work" id="work">
-<div class="picker" id="picker" role="region" aria-label="Choose masks" hidden>
-<div class="quick" id="quick" role="group" aria-label="Quick choices"></div>
-<div class="list" id="list"></div>
-</div>
-<div><div class="stage" id="stage"></div><p id="empty" hidden>No masks are chosen. Choose one or more masks from the list.</p></div>
+<div id="mid">
+<aside id="drawer" aria-label="Masks"><div id="list"></div></aside>
+<main id="stage">
+<div id="tiles"></div>
+<div id="panes" hidden></div>
+<div id="run" hidden><canvas id="star" role="img" aria-label="The star to focus"></canvas><div id="goal"><canvas width="220" height="220"></canvas><span>In focus</span></div><b id="count"></b><b id="said" role="status"></b><button class="icon" id="stop" title="Stop"><svg><use href="#i-x"/></svg></button></div>
+<section class="card" id="setup" hidden></section>
+<section class="card" id="result" hidden></section>
 </main>
+<div id="sky" class="pop" hidden></div>
+</div>
 
-<section class="about">
-<h2>All the masks</h2>
-<p>Each mask has two scores, and lower is better for both:</p>
-<p><b>By eye:</b> how far out of focus a fainter star must be before the picture clearly changes. This is calculated with a formula, not measured with people. It looks at the center of the pattern. Masks that are read at the ends of the arms, such as Dark lines, score badly here but work well on bright stars. For those, use one of the two bright star views.</p>
-<p><b>By software:</b> the smallest focus error a program could measure from one picture of a faint star.</p>
-<p>For this telescope, a star within 59 µm of perfect focus still looks sharp. Names in red are new ideas from this project. The others already existed.</p>
-<p>The live simulator can draw some of these masks. Choose Edit to open a mask there and change its design.</p>
-<div class="cards" id="cards"></div>
-</section>
-
-<footer>
-<p>Everything on this page is simulated. The new masks have not been tested on a real star. The glow around bright stars was added so they look like a real photo.</p>
-<p><a href="https://github.com/rasmi/bahtinov/tree/main/experimental">Read how the masks were designed, and get the code and the STL file</a></p>
+<footer id="bar">
+<div id="focus"><button class="icon" id="play" title="Animate"><svg><use href="#i-play"/></svg></button><input id="z" type="range" aria-label="Focus"><button id="zt" title="Back to focus"></button></div>
+<div id="turn" hidden><button class="icon" data-k="ArrowLeft" title="← key"><svg><use href="#i-left"/></svg></button><div id="knob" tabindex="0" role="application" aria-label="Focus knob. Use the left and right arrow keys. Hold Shift to turn it slowly."></div><button class="icon" data-k="ArrowRight" title="→ key"><svg><use href="#i-right"/></svg></button><button class="go" id="submit" title="Enter key"></button></div>
 </footer>
 
-<div class="dial" id="dial"><label for="z"><span>Focus: <b id="zt"></b></span><span id="zone"></span></label>
-<input id="z" type="range" min="-200" max="200"></div>
-
-<dialog id="more" aria-labelledby="more-name"><div id="more-body"></div><button class="close" id="more-close">Close</button></dialog>
-
 <script src="masks.js?v=dev"></script>
-<script src="common.js?v=dev"></script>
-<script>
-{
-const $ = id => document.getElementById(id);
-const DEFAULT = ["known_bahtinov", "dark_lines", "close_dark_lines", "four_dark_lines"], DESIGNS = ["corner", "beside", "hidden"];
-const ids = f => MASKS.filter(f).map(m => m.id);
-const QUICK = [["Suggested", DEFAULT], ["For long arms", ["known_bahtinov", "dark_lines", "close_dark_lines", "bold_dark_lines", "four_dark_lines", "vanishing_lines", "six_degree", "five_lines"]], ["Dark lines", ["dark_lines", "close_dark_lines", "bold_dark_lines", "four_dark_lines", "vanishing_lines"]], ["All", ids(() => true)], ["New ideas", ids(m => m.isNew)], ["Existing masks", ids(m => !m.isNew)], ["None", []]];
-
-// What is shown. All of it is kept in the address, so that a link shows the same thing:
-// ?masks=arc,zipper (or all, or none) &view=faint (or arm) &z=-40 &design=beside
-const q = new URLSearchParams(location.search), list = q.get("masks");
-let chosen = list === "none" ? [] : list === "all" ? ids(() => true) : [...new Set((list || "").split(","))].filter(id => Object.hasOwn(maskById, id));
-if (!chosen.length && list !== "none") chosen = [...DEFAULT];
-let view = {faint: "inner", arm: "arm"}[q.get("view")] || "full";
-let design = DESIGNS.includes(q.get("design")) ? q.get("design") : "corner";
-const toStep = v => Math.round(Math.max(-VIEWS[view].far, Math.min(VIEWS[view].far, v)) / VIEWS[view].step) * VIEWS[view].step || 0;
-let z = toStep(q.has("z") ? +q.get("z") || 0 : 60);
-
-// Edit opens the live simulator with this mask, next to another mask from the comparison.
-const editLink = id => {
-  const other = [...chosen, ...DEFAULT].find(o => o !== id && maskById[o].live);
-  return `live.html?left=${id}&right=${other}&z=${z}${{inner: "&view=faint", arm: "&view=arm"}[view] || ""}`;
-};
-const save = () => {
-  const p = [], all = chosen.length === MASKS.length;
-  if (chosen.join() !== DEFAULT.join()) p.push("masks=" + (all ? "all" : chosen.join() || "none"));
-  if (view !== "full") p.push("view=" + (view === "arm" ? "arm" : "faint"));
-  if (z !== 60) p.push("z=" + z);
-  if (design !== "corner") p.push("design=" + design);
-  try { history.replaceState(null, "", location.pathname + (p.length ? "?" + p.join("&") : "")); } catch {}
-  lastComparison.save();
-  for (const a of document.querySelectorAll("[data-edit]")) a.href = editLink(a.dataset.edit);
-};
-
-const edit = (m, words) => m.live ? `<a data-edit="${m.id}" href="${editLink(m.id)}" aria-label="Edit ${m.name} in the live simulator">${words}</a>` : "";
-const slots = (m, alt = "") => `<img class="disc" src="masks/${m.id}.png" width="280" height="280" loading="lazy" alt="${alt}">`;
-const info = (m, head = "") => `<h3${head}>${m.name}</h3><p class="s">By eye: ${m.eye}<br>By software: ${m.software}</p><p>${m.text}</p>`;
-
-// the list to choose from
-$("quick").innerHTML = QUICK.map(([name], i) => `<button data-q="${i}">${name}</button>`).join("");
-$("list").innerHTML = [["New ideas from this project", true], ["Masks that already existed", false]].map(([title, isNew]) =>
-  `<fieldset class="${isNew ? "new" : ""}"><legend>${title}</legend>${MASKS.filter(m => m.isNew === isNew).map(m =>
-    `<label class="pick"><input type="checkbox" value="${m.id}">${slots(m)}<img class="star" src="frames/${m.id}.webp" width="46" height="46" loading="lazy" alt=""><span>${m.name}</span></label>`).join("")}</fieldset>`).join("");
-const boxes = [...$("list").querySelectorAll("input")];
-const choose = next => { chosen = next; sync(); save(); };
-const put = (id, on) => choose(on ? [...chosen, id] : chosen.filter(o => o !== id));
-for (const b of boxes) b.onchange = () => put(b.value, b.checked);
-for (const b of $("quick").children) b.onclick = () => choose([...QUICK[b.dataset.q][1]]);
-const open = on => { $("picker").hidden = !on; $("work").classList.toggle("open", on); $("toggle").setAttribute("aria-expanded", on); $("toggle").textContent = on ? "Hide the list" : "Choose masks"; };
-$("toggle").onclick = () => open($("picker").hidden);
-
-// every mask, with its scores and description
-$("cards").innerHTML = MASKS.map(m => `<div class="card ${m.isNew ? "new" : ""}">${slots(m, m.name + " slot pattern")}<div class="info">${info(m)}<div class="do"><button data-put="${m.id}"></button>${edit(m, "Edit")}</div></div></div>`).join("");
-const puts = [...$("cards").querySelectorAll("[data-put]")];
-for (const b of puts) b.onclick = () => put(b.dataset.put, !chosen.includes(b.dataset.put));
-
-// the star pictures
-const tiles = new Map(), onScreen = new Set();
-const watch = new IntersectionObserver(es => { for (const e of es) {
-  const id = e.target.dataset.id;
-  if (!e.isIntersecting) { onScreen.delete(id); continue; }
-  onScreen.add(id); paint(id); if (ready) loadAll(view, id); } }, {rootMargin: "200px"});
-const paint = id => {
-  const t = tiles.get(id); if (!t || !onScreen.has(id)) return;
-  const cv = t.querySelector("canvas"), v = view;
-  const at = z, there = draw(cv, v, id, at);
-  cv.setAttribute("aria-label", `${maskById[id].name}, ${VIEWS[v].name}, ${focusText(z)}${z ? " out of focus" : ""}`);
-  if (!there) load(v, id, at).then(() => { if (v === view && at === z) paint(id); });
-};
-const tile = id => {
-  const m = maskById[id], t = document.createElement("figure");
-  t.className = "tile" + (m.isNew ? " new" : ""); t.dataset.id = id;
-  t.innerHTML = `<figcaption class="cap"><h3>${m.name}</h3><div class="acts"><button class="d" aria-label="Details of ${m.name}">Details</button>${edit(m, "Edit")}<button class="x" aria-label="Remove ${m.name}" title="Remove">×</button></div></figcaption><div class="view"><canvas role="img"></canvas>${slots(m, m.name + " slot pattern")}</div>`;
-  t.querySelector(".d").onclick = () => details(m);
-  t.querySelector(".x").onclick = () => { const i = chosen.indexOf(id); put(id, false);
-    const near = tiles.get(chosen[Math.min(i, chosen.length - 1)]); (near ? near.querySelector(".x") : $("toggle")).focus(); };
-  return t;
-};
-const sync = () => {
-  for (const [id, t] of tiles) if (!chosen.includes(id)) { watch.unobserve(t); t.remove(); tiles.delete(id); onScreen.delete(id); }
-  chosen.forEach((id, i) => {
-    if (!tiles.has(id)) { const t = tile(id); tiles.set(id, t); watch.observe(t); }
-    const t = tiles.get(id); if ($("stage").children[i] !== t) $("stage").insertBefore(t, $("stage").children[i] || null);
-  });
-  $("empty").hidden = chosen.length > 0;
-  $("count").textContent = `${chosen.length} of ${MASKS.length} chosen`;
-  for (const b of boxes) b.checked = chosen.includes(b.value);
-  for (const b of puts) { const on = chosen.includes(b.dataset.put); b.textContent = on ? "Remove from comparison" : "Add to comparison"; b.setAttribute("aria-label", `${on ? "Remove" : "Add"} ${maskById[b.dataset.put].name} ${on ? "from" : "to"} comparison`); }
-  fit();
-};
-
-// Picks the number of columns that makes the pictures as large as possible while all of
-// them fit on the screen. When they would get too small, the page scrolls instead.
-const fit = () => {
-  const n = chosen.length, box = $("stage").parentNode, W = box.clientWidth, gap = 14, ratio = design === "beside" ? 2 : 1;
-  if (!n || !W) return;
-  const H = document.documentElement.clientHeight - $("dial").offsetHeight - 20;
-  let cols = 1, size = 0;
-  for (let c = 1; c <= n; c++) {
-    const rows = Math.ceil(n / c), w = (W - gap * (c - 1)) / c, cap = w < 300 ? 70 : 46;
-    const s = Math.min(w, ((H - gap * (rows - 1)) / rows - cap) * ratio);
-    if (s > size) { size = s; cols = c; }
-  }
-  const least = Math.min(W, (W < 600 ? 150 : 200) * (ratio === 2 ? 1.8 : 1));
-  if (size < least) { cols = Math.min(n, Math.floor((W + gap) / (least + gap))); size = (W - gap * (cols - 1)) / cols; }
-  size = Math.floor(size);
-  $("stage").style.gridTemplateColumns = `repeat(${cols},${size}px)`;
-  const px = Math.min(1200, Math.round((ratio === 2 ? (size - 8) / 2 : size) * Math.min(2, devicePixelRatio || 1)));
-  for (const [id, t] of tiles) { const cv = t.querySelector("canvas"); if (cv.width !== px) { cv.width = cv.height = px; paint(id); } }
-};
-new ResizeObserver(fit).observe($("stage").parentNode);
-addEventListener("resize", fit);
-
-const details = m => {
-  $("more-body").innerHTML = slots(m, m.name + " slot pattern") + `<div class="info ${m.isNew ? "new" : ""}">${info(m, ' id="more-name"')}<div class="do">${m.live ? edit(m, "Edit in the live simulator") : "<p>The live simulator can't draw this mask.</p>"}</div></div>`;
-  $("more").showModal();
-};
-$("more-close").onclick = () => $("more").close();
-$("more").onclick = e => { if (e.target === $("more")) $("more").close(); };
-
-// The other steps of focus are loaded once the first pictures are there.
-let ready = false;
-const loadRest = () => { ready = true; for (const id of onScreen) loadAll(view, id); };
-addEventListener("load", () => setTimeout(loadRest, 300));
-let waiting = 0;
-const show = () => {
-  $("zt").textContent = focusText(z);
-  $("zone").textContent = Math.abs(z) <= 59 ? "close enough to look sharp" : "out of focus";
-  $("z").max = VIEWS[view].far; $("z").min = -VIEWS[view].far; $("z").step = VIEWS[view].step; $("z").value = z; $("z").setAttribute("aria-valuetext", focusText(z));
-  for (const b of $("views").children) b.setAttribute("aria-pressed", b.dataset.v === view);
-  for (const b of $("designs").children) b.setAttribute("aria-pressed", b.dataset.d === design);
-  $("stage").dataset.design = design;
-  waiting ||= requestAnimationFrame(() => { waiting = 0; for (const id of onScreen) paint(id); });
-};
-$("z").oninput = e => { z = +e.target.value; show(); };
-$("z").onchange = save;
-for (const b of $("views").children) b.onclick = () => { view = b.dataset.v; z = toStep(z); show(); save(); if (ready) loadRest(); };
-for (const b of $("designs").children) b.onclick = () => { design = b.dataset.d; show(); fit(); save(); };
-
-open(matchMedia("(min-width:960px)").matches);
-show(); sync(); save();
-}
-</script>
+<script src="app.js?v=dev"></script>
+<script src="test.js?v=dev"></script>
+<script src="simulate.js?v=dev"></script>
+<script>start();</script>
 </body>
 </html>

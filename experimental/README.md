@@ -7,8 +7,8 @@ simulations used to compare them, and the results.
 **Everything here is simulated. None of the new masks has been tested on a real star.**
 
 * [Compare the masks](https://rasmi.github.io/bahtinov/)
-* [Take a blind test](https://rasmi.github.io/bahtinov/blind.html)
-* [Change a mask and see the result live](https://rasmi.github.io/bahtinov/live.html)
+* [Take a blind test](https://rasmi.github.io/bahtinov/?mode=test)
+* [Change a mask and see the result live](https://rasmi.github.io/bahtinov/?mode=simulate)
 
 ## Results
 
@@ -200,7 +200,7 @@ It is made with `uv run experimental/arms.py --dark`.
 In the other direction, left and right are swapped. Claude looked at six pictures of this
 mask at SmartEye size without the answers, 10, 20 and 30 µm out of focus, and named the
 direction correctly for all six. Claude doesn't see like a person, so please try the
-[blind test](https://rasmi.github.io/bahtinov/blind.html).
+[blind test](https://rasmi.github.io/bahtinov/?mode=test).
 
 Weak points:
 
@@ -251,7 +251,7 @@ These changes did not help:
 ### The blind test
 
 Numbers like these don't show which mask is the best for a person. In the
-[blind test](https://rasmi.github.io/bahtinov/blind.html), you bring stars into focus with the
+[blind test](https://rasmi.github.io/bahtinov/?mode=test), you bring stars into focus with the
 masks you choose. It records your time and how far from perfect focus you stop. To keep it fair:
 
 * Every mask gets the same number of stars, and the masks come in random order.
@@ -310,7 +310,7 @@ Claude looked at six pictures of each mask at SmartEye size, without the answers
 5 with Four lines, and was not sure about the sixth. With our Bahtinov it could not tell.
 (The angles in these two masks were up to 0.5° different from the final ones.)
 Claude doesn't see like a person, so please try the
-[blind test](https://rasmi.github.io/bahtinov/blind.html).
+[blind test](https://rasmi.github.io/bahtinov/?mode=test).
 
 These other designs have weak points too:
 
@@ -462,7 +462,7 @@ searched the web, not patents, and some pages didn't open, so it may exist somew
 | `stress.py` | The other tests. |
 | `optimize.py` | The computer search. |
 | `figures.py` | Makes the pictures on this page. |
-| `site/` | The web pages. `masks.js` is the list of masks and explains how to add one. `sim.js` is the live simulation. I compared it with `bench.py` for seven masks: the largest difference was 0.1 % of the star's brightness for six of them, and 1.3 % for the Zipper. |
+| `site/` | The web app. `masks.js` is the list of masks and explains how to add one. `app.js` has the list and the Compare mode, `test.js` the Test mode and `simulate.js` the Simulate mode. `sim.js` is the live simulation. I compared it with `bench.py` for seven masks: the largest difference was 0.1 % of the star's brightness for six of them, and 1.3 % for the Zipper. |
 
 The cap has a small triangle engraved on the front. Put the cap on with the triangle in
 the same place every time. If you turn the cap by 60°, the Y points the opposite way.

@@ -1,4 +1,4 @@
-// The list of masks. All three pages read it, and show the masks in this order.
+// The list of masks. app.js puts them in groups, see GROUPS there.
 //
 // To add a mask:
 // 1. Add one entry below.
@@ -15,14 +15,13 @@
 // What an entry holds:
 //   id        the name of the picture files, also used in links
 //   name      the name people see
-//   short     optional: a shorter name for the blind test
 //   isNew     true for a new idea from this project, false for a mask that already existed
 //   eye       the score by eye
 //   software  the score by software
 //   text      the description
-//   live      optional: how the live simulator draws the mask. First the family (see
-//             FAMILIES in live.html), then the starting value of each of its sliders.
-//             Without it, the mask has no Edit link.
+//   live      optional: how the Simulate mode draws the mask. First the family (see
+//             FAMILIES in simulate.js), then the starting values of its settings in sim.js.
+//             Without it, the mask can't be changed there.
 const MASKS = [
   {id: "dark_lines", name: "Dark lines", isNew: true, eye: "36 µm", software: "0.85 µm",
     live: ["dark_lines", 2.5, 0.85, 0.1, 16],
@@ -102,7 +101,7 @@ const MASKS = [
     text: "Three Bahtinov masks combined in one. It is mainly used to align a telescope's mirrors."},
   {id: "known_ymask", name: "Y-mask", isNew: false, eye: "23 µm", software: "1.22 µm",
     text: "Three bars and no slots, designed by Chris Lord. The change is close to the star, so its score depends on how much glare there is. With more glare it scores 41 µm."},
-  {id: "known_bahtinov", name: "Bahtinov (ours)", short: "Bahtinov", isNew: false, eye: "70 µm", software: "0.50 µm",
+  {id: "known_bahtinov", name: "Bahtinov (ours)", isNew: false, eye: "70 µm", software: "0.50 µm",
     live: ["bahtinov", 18, 1.7, 0.75, 2.6],
     text: "The mask already printed for the Stowaway. In focus, the middle line is exactly halfway between the other two. A standard Bahtinov, with slots of equal width, scores 52 µm by eye."},
   {id: "known_carey", name: "Carey", isNew: false, eye: "79 µm", software: "1.16 µm",
