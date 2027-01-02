@@ -12,13 +12,13 @@ const nameOf = id => maskById[id]?.name || "No mask";
 const focusText = z => z ? `${z > 0 ? "+" : "−"}${Math.abs(Math.round(z))} µm` : "In focus";
 const SHARP = 59;               // a star this close to focus, in um, still looks sharp
 
-// The list of masks, in groups. Every other mask goes under "Other ideas" or "Existing masks".
+// The list of masks, in groups. Every other mask goes under "More designs" or "Classic masks".
 const GROUPS = [
   ["Dark lines", ["dark_lines", "close_dark_lines", "bold_dark_lines", "four_dark_lines", "vanishing_lines"]],
   ["Long arms", ["six_degree", "five_lines", "four_lines", "twin_lines", "close_carey", "narrow", "longfork"]],
   ["Trifork", ["trifork", "ten_arms", "trifork_arcs", "fork_cross", "scissors"]]];
-GROUPS.push(["Other ideas", MASKS.filter(m => m.isNew && !GROUPS.some(g => g[1].includes(m.id))).map(m => m.id)],
-  ["Existing masks", MASKS.filter(m => !m.isNew).map(m => m.id).sort((a, b) => (b === "known_bahtinov") - (a === "known_bahtinov"))]);
+GROUPS.push(["More designs", MASKS.filter(m => m.isNew && !GROUPS.some(g => g[1].includes(m.id))).map(m => m.id)],
+  ["Classic masks", MASKS.filter(m => !m.isNew).map(m => m.id).sort((a, b) => (b === "known_bahtinov") - (a === "known_bahtinov"))]);
 GROUPS.unshift(GROUPS.pop());
 
 // ---- State. The address holds the mode, the masks, the view and the focus.
@@ -141,7 +141,7 @@ $("play").onclick = () => { play(!S.playing); save(); };
 $("z").oninput = e => { play(false); setZ(+e.target.value); };
 $("z").onchange = save;
 $("zt").onclick = () => { play(false); setZ(0); save(); };
-$("z").title = "Lighter: still looks sharp";
+$("z").title = "Lighter part: the star still looks sharp (92 mm f/6.65 telescope)";
 
 // ---- View, mask designs, mode
 const showView = () => { for (const b of $("views").children) { b.setAttribute("aria-pressed", b.dataset.v === S.view); b.hidden = S.mode === "test" && b.dataset.v === "inner"; }

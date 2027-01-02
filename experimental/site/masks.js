@@ -15,7 +15,7 @@
 // What an entry holds:
 //   id        the name of the picture files, also used in links
 //   name      the name people see
-//   isNew     true for a new idea from this project, false for a mask that already existed
+//   isNew     true for an experimental design, false for a well-known mask
 //   eye       the score by eye
 //   software  the score by software
 //   text      the description
@@ -96,14 +96,14 @@ const MASKS = [
     text: "Doesn't work, for the same reason as the Spiral."},
   {id: "sunburst", name: "Sunburst", isNew: true, eye: "can't show direction", software: "can't show direction",
     text: "Doesn't work, for the same reason as the Spiral."},
-  {id: "known_tri_bahtinov", name: "tri-Bahtinov", isNew: false, eye: "28 µm", software: "0.44 µm",
+  {id: "known_tri_bahtinov", name: "Tri-Bahtinov", isNew: false, eye: "28 µm", software: "0.44 µm",
     live: ["tri_bahtinov", 18, 1.7],
     text: "Three Bahtinov masks combined in one. It is mainly used to align a telescope's mirrors."},
   {id: "known_ymask", name: "Y-mask", isNew: false, eye: "23 µm", software: "1.22 µm",
     text: "Three bars and no slots, designed by Chris Lord. The change is close to the star, so its score depends on how much glare there is. With more glare it scores 41 µm."},
-  {id: "known_bahtinov", name: "Bahtinov (ours)", isNew: false, eye: "70 µm", software: "0.50 µm",
+  {id: "known_bahtinov", name: "Bahtinov", isNew: false, eye: "70 µm", software: "0.50 µm",
     live: ["bahtinov", 18, 1.7, 0.75, 2.6],
-    text: "The mask already printed for the Stowaway. In focus, the middle line is exactly halfway between the other two. A standard Bahtinov, with slots of equal width, scores 52 µm by eye."},
+    text: "Makes three lines. In focus, the middle line is exactly halfway between the other two. The tilted slots are narrower than the straight ones here. With equal slots, it scores 52 µm by eye."},
   {id: "known_carey", name: "Carey", isNew: false, eye: "79 µm", software: "1.16 µm",
     text: "Makes two X shapes. In focus, they line up."},
   {id: "known_hartmann3", name: "3-hole Hartmann", isNew: false, eye: "more than 90 µm", software: "35 µm",
