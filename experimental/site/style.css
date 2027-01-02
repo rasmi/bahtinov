@@ -24,7 +24,7 @@ canvas{display:block;background:#000}
 .tabs [aria-selected=true]{color:var(--ink);box-shadow:inset 0 -2px var(--red);border-radius:8px 8px 0 0}
 .seg{display:flex;padding:3px;gap:2px;background:var(--panel);border-radius:10px}
 .seg button{min-height:34px;padding:0 12px;font-size:14px;color:var(--soft);border-radius:7px;white-space:nowrap}
-.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg [aria-pressed=true],.seg [aria-pressed=true]:hover:not(:disabled){background:var(--ink);color:var(--bg)}
 #top{grid-template-columns:1fr auto minmax(0,1fr) auto}
 #views{justify-self:end}
 .right{display:flex}
@@ -37,8 +37,8 @@ body:not(.drawer) #drawer{display:none}
 .mask:hover,.mask:has(.info:not([hidden])){background:var(--up)}
 .pick{display:flex;align-items:center}
 .pick label{flex:1;display:flex;align-items:center;gap:9px;padding:4px 0 4px 8px;cursor:pointer;line-height:1.2}
-.pick img{width:40px;height:40px;background:#000;border-radius:50%;flex:none}
-.pick .s{border-radius:7px;object-fit:cover;object-position:0 75%}
+.pick img,.pick .s{width:40px;height:40px;background:#000;border-radius:50%;flex:none}
+.pick .s{border-radius:7px}
 .pick .icon{opacity:.6}.pick .icon svg{width:18px;transition:transform .15s}
 .pick [aria-expanded=true]{background:none;opacity:1}.pick [aria-expanded=true] svg{transform:rotate(180deg)}
 .info{padding:2px 12px 12px;color:var(--soft);font-size:14px}
@@ -55,7 +55,7 @@ input[type=radio]:checked{box-shadow:inset 0 0 0 4px var(--panel)}
 
 #stage{position:relative;flex:1;overflow:auto;padding:12px;display:grid}
 #tiles{display:grid;place-content:center;gap:12px}
-.tile{position:relative;border-radius:8px;overflow:hidden;background:#000}
+.tile{container-type:size;position:relative;border-radius:8px;overflow:hidden;background:#000}
 .tile>canvas:first-child{width:100%;height:100%}
 .tile .disc{position:absolute;right:10px;bottom:10px;width:24%;height:auto;aspect-ratio:1;padding:0;min-height:0;border-radius:50%;overflow:hidden;background:#000;box-shadow:0 0 0 1.5px var(--line)}
 .disc img,.disc canvas{display:block;width:100%;height:100%;border-radius:50%}
@@ -68,6 +68,8 @@ input[type=radio]:checked{box-shadow:inset 0 0 0 4px var(--panel)}
 .cap .name{display:flex;align-items:center;gap:6px;margin-left:-13px;margin-right:auto;padding:0 10px 0 13px}
 .cap .name svg{width:18px}
 @media(hover:hover){.cap .icon{opacity:0;width:0;overflow:hidden}.tile:hover .icon,.tile:focus-within .icon{opacity:1;width:40px}}
+@container (max-width:200px){.cap{min-height:30px;padding:0 2px 0 8px;font-size:13px}.cap .icon{height:30px}.tile:hover .cap .icon{width:26px}.cap svg{width:17px}.tile .disc{right:6px;bottom:6px}}
+@container (max-width:110px){.cap{min-height:20px;padding-left:5px;font-size:11px}.cap .edit{display:none}}
 .none{color:var(--soft);margin:auto}
 
 .card{position:absolute;inset:0;margin:auto;width:min(calc(100% - 24px),430px);height:fit-content;max-height:calc(100% - 24px);overflow:auto;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px #000c;z-index:3}

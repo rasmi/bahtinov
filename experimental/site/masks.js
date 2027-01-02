@@ -8,9 +8,11 @@
 //                      from 0 to +100 um out of focus in steps of 10 um
 //      frames/ID.webp  the fainter star: 41 pictures of 96 x 96 pixels, stacked top to
 //                      bottom, from -200 to +200 um in steps of 10 um
+//      thumbs/ID.webp  the small pictures in the list, made from star/ID
 //    If the mask is in STRIPS in experimental/figures.py, these commands make them:
 //      uv run experimental/site/make_frames.py ID
 //      uv run experimental/field.py web ID
+//      uv run experimental/site/make_thumbs.py ID
 //
 // What an entry holds:
 //   id        the name of the picture files, also used in links
