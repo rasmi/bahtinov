@@ -109,9 +109,9 @@ dialog .close{display:block;margin:14px 0 0 auto}
 <script>
 {
 const $ = id => document.getElementById(id);
-const DEFAULT = ["known_bahtinov", "dark_lines"], DESIGNS = ["corner", "beside", "hidden"];
+const DEFAULT = ["known_bahtinov", "dark_lines", "close_dark_lines", "four_dark_lines"], DESIGNS = ["corner", "beside", "hidden"];
 const ids = f => MASKS.filter(f).map(m => m.id);
-const QUICK = [["Suggested", DEFAULT], ["For long arms", ["known_bahtinov", "dark_lines", "six_degree", "five_lines", "four_lines", "twin_lines"]], ["All", ids(() => true)], ["New ideas", ids(m => m.isNew)], ["Existing masks", ids(m => !m.isNew)], ["None", []]];
+const QUICK = [["Suggested", DEFAULT], ["For long arms", ["known_bahtinov", "dark_lines", "close_dark_lines", "bold_dark_lines", "four_dark_lines", "vanishing_lines", "six_degree", "five_lines"]], ["Dark lines", ["dark_lines", "close_dark_lines", "bold_dark_lines", "four_dark_lines", "vanishing_lines"]], ["All", ids(() => true)], ["New ideas", ids(m => m.isNew)], ["Existing masks", ids(m => !m.isNew)], ["None", []]];
 
 // What is shown. All of it is kept in the address, so that a link shows the same thing:
 // ?masks=arc,zipper (or all, or none) &view=faint (or arm) &z=-40 &design=beside

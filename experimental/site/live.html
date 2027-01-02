@@ -53,7 +53,7 @@ const FAMILIES = {
   bead: {kind: 6, sliders: [PITCH]},
   carey: {kind: 8, sliders: [[0, "Angle of the arms", "°", 1, 30, .25], PITCH, [2, "Angle between the two X shapes", "°", 0, 4, .05]]},
   four_lines: {kind: 9, sliders: [[0, "Angle between lines", "°", .5, 6, .1], PITCH]},
-  dark_lines: {kind: 10, sliders: [[0, "Angle of the dark lines", "°", .5, 8, .25], PITCH, [2, "Gap in focus", "°", 0, 2, .05], STRIP]},
+  dark_lines: {kind: 10, sliders: [[0, "Angle of the dark lines", "°", .5, 8, .25], PITCH, [2, "Gap in focus", "°", -0.5, 2, .01], STRIP]},
   none: {kind: 7, sliders: []}};
 // The masks to choose from: every mask in masks.js with a "live" line. start: its original design.
 const TYPES = Object.fromEntries([...MASKS.filter(m => m.live), {id: "none", name: "No mask", live: ["none"]}].map(m =>

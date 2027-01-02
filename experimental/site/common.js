@@ -31,12 +31,12 @@ const loadAll = (view, id) => { const {step, far, crop} = VIEWS[view];
   return Promise.all(Array.from({length: crop ? far / step + 1 : 1}, (_, i) => load(view, id, i * step))); };
 
 const cut = document.createElement("canvas");
-// Draws one star picture that has been loaded. dx, dy and noise are for the blind test.
+// Draws one star picture that has been loaded.
 // It returns false if the picture is not there yet.
-const draw = (cv, view, id, z, dx = 0, dy = 0, noise = 0) => {
+const draw = (cv, view, id, z) => {
   const im = loaded[fileOf(view, id, z)];
   if (im === undefined) return false;
-  const g = cv.getContext("2d"), W = cv.width, {N, step, far, crop} = VIEWS[view], k = W / N;
+  const g = cv.getContext("2d"), W = cv.width, {N, step, far, crop} = VIEWS[view];
   g.fillStyle = "#000"; g.fillRect(0, 0, W, W);
   if (im === null) { g.fillStyle = "#b9a9a5"; g.font = `${W / 18}px Archivo, sans-serif`; g.textAlign = "center"; g.fillText("This picture did not load.", W / 2, W / 2); return true; }
   // Cut the picture out first. Scaling it straight from the file mixes in its neighbors.
@@ -45,12 +45,7 @@ const draw = (cv, view, id, z, dx = 0, dy = 0, noise = 0) => {
   else if (z >= 0) c.drawImage(im, -crop[0], -crop[1]);
   else { c.setTransform(-1, 0, 0, -1, 1001 - crop[0], 999 - crop[1]); c.drawImage(im, 0, 0); }   // the star is in column 500, row 499
   g.imageSmoothingQuality = "high";
-  g.drawImage(cut, dx * k, dy * k, W, W);
-  if (noise) { const d = g.getImageData(0, 0, W, W);
-    const r = Float32Array.from({length: N * N}, () => (Math.random() + Math.random() - 1) * noise);
-    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const q = r[(y / k | 0) * N + (x / k | 0)], i = 4 * (y * W + x);
-      d.data[i] += q; d.data[i + 1] += q; d.data[i + 2] += q; }
-    g.putImageData(d, 0, 0); }
+  g.drawImage(cut, 0, 0, W, W);
   return true;
 };
 

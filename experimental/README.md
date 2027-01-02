@@ -25,7 +25,7 @@ simulations used to compare them, and the results.
 * **For the long arms of a bright star, the best design is called Dark lines.** Each arm is
   a wide band of light with two narrow dark gaps in it. In focus, the two gaps look the
   same. Out of focus, one closes and disappears, and the other opens and gets darker. It is
-  simulated only, and it needs a very bright star. See
+  simulated only, and it needs a very bright star. There are four variations. See
   [Designs for the ends of the arms](#designs-for-the-ends-of-the-arms).
 * **For software, the Bahtinov is already close to the best possible.** A computer
   search over all kinds of shapes reduced the measurement error by only about 20 %.
@@ -102,6 +102,10 @@ For this telescope, a star within 59 µm of perfect focus still looks sharp.
 | Long-arm Trifork | 51 | 0.87 | Designed for bright stars |
 | Standard Bahtinov (equal slots, 20° tilt) | 52 | 0.48 | |
 | **Our Bahtinov** | 70 | 0.50 | The mask now in use |
+| Bold dark lines | 71 | 0.90 | Designed for bright stars |
+| Close dark lines | over 90 | 1.14 | Designed for bright stars |
+| Four dark lines | over 90 | 1.32 | Designed for bright stars |
+| Vanishing lines | over 90 | 1.20 | Designed for bright stars |
 | Twin lines | over 90 | 1.55 | Designed for bright stars |
 | Close Carey | 77 | 1.13 | Designed for bright stars |
 | Chevron | 78 | 1.14 | The pattern hardly changes |
@@ -184,13 +188,14 @@ them. Dark lines has the same three parts, with almost no gaps:
 * Between the bands are two gaps of 0.1°, which look like two thin dark lines.
 
 Out of focus, the middle band moves sideways. It covers one gap and opens the other. This
-table shows how much darker each gap is than the light around it, 250 pixels from the star:
+table shows how much darker each gap is than the light around it, 250 pixels from the star.
+It is made with `uv run experimental/arms.py --dark`.
 
 | | Left gap | Right gap |
 |---|---|---|
-| In focus | 32 % darker | 32 % darker |
+| In focus | 33 % darker | 33 % darker |
 | 20 µm out of focus | 19 % darker | 44 % darker |
-| 50 µm out of focus | 11 % brighter | 58 % darker |
+| 50 µm out of focus | 7 % brighter | 59 % darker |
 
 In the other direction, left and right are swapped. Claude looked at six pictures of this
 mask at SmartEye size without the answers, 10, 20 and 30 µm out of focus, and named the
@@ -202,9 +207,63 @@ Weak points:
 * The light is spread over a wide band, so the arms are much dimmer than lines. It needs a
   very bright star.
 * The gap angle is only 0.1°, so the slots must be cut accurately. If one half of the
-  mask is turned slightly, that makes one gap wider in the upper arm and the other one wider in the lower arm. A focus
-  error widens the same side in both. So compare the upper and lower arm to check the mask.
+  mask is turned slightly, that makes one gap wider in the upper arm and the other one
+  wider in the lower arm. A focus error widens the same side in both. So compare the upper
+  and lower arm to check the mask.
 * The slots are 0.85 mm wide, which is narrower than in our Bahtinov.
+
+### Variations of Dark lines
+
+I simulated about 20 variations, and kept the four below. They change the width of the gaps, the
+width of the band of light, or the number of gaps.
+
+![Dark lines and its variations](out/dark_lines_variations.png)
+
+This table shows how much darker (−) or brighter (+) each gap is than the light around it,
+from left to right, 250 pixels from the star:
+
+| Mask | In focus | 10 µm out | 20 µm out | 50 µm out |
+|---|---|---|---|---|
+| Dark lines | −33, −33 | −26, −37 | −19, −44 | +7, −59 |
+| **Close dark lines** | −20, −20 | −13, −30 | +15, −37 | +30, −52 |
+| Bold dark lines | −58, −58 | −51, −63 | −47, −68 | −28, −76 |
+| **Four dark lines** | −16, −18, −18, −16 | −20, −10, −23, +10 | −24, −3, −28, +12 | −36, +13, −44, +21 |
+| Vanishing lines | +15, +15 | +20, +11 | +28, −13 | +57, −34 |
+
+* **Close dark lines.** The band of light is half as wide (5° instead of 10°), so it is twice
+  as bright, and the two gaps are closer together. The gaps are 0.15°.
+* **Bold dark lines.** The gaps are 0.4°, in a band of 6.8°. They are easy to see, but they
+  differ less from each other, and neither closes after a small change.
+* **Four dark lines.** Five bands come from the left and right half of the mask in turn. Out
+  of focus, the first and third gap open and the second and fourth close. So each dark line
+  is next to one that disappears. The whole band is 8° wide.
+* **Vanishing lines.** The bands overlap by 0.03°, so there are no gaps. In focus, the light is
+  almost even. Out of focus, one dark and one bright line appear.
+
+These changes did not help:
+
+* **A wider closed strip in the middle of the mask.** The bands move further, but their edges
+  become less sharp. The difference between the gaps stays about the same, and the arms
+  are dimmer.
+* **Narrower slots** (0.64 mm instead of 0.85 mm). The brightest part of each arm is further
+  from the star, but the difference between the two gaps stays about the same.
+
+### The blind test
+
+Numbers like these don't show which mask is the best for a person. In the
+[blind test](https://rasmi.github.io/bahtinov/blind.html), you bring stars into focus with the
+masks you choose. It records your time and how far from perfect focus you stop. To keep it fair:
+
+* Every mask gets the same number of stars, and the masks come in random order.
+* In each round, all masks start equally far out of focus, each in a random direction.
+* One practice star for each mask doesn't count. After that, you see no results until the end.
+* The page doesn't show the focus position, and the knob turns slightly faster or slower for
+  each star. So you have to use the star.
+* All masks have the same star, exposure, noise and air movement. So a mask that gives
+  dimmer arms also looks dimmer in the test.
+
+It can't show everything: a real star moves and blurs more in bad air, and a printed mask
+isn't perfect.
 
 ### Other designs
 
@@ -296,10 +355,14 @@ from the star.
 **Curved Trifork.** The same with curved slots.
 ![](out/trifork_arcs.png)
 
-**Dark lines, 6° Bahtinov, Five lines, Twin lines, Close Carey, Narrow Bahtinov and Four lines.** See
+**Dark lines and its four variations, 6° Bahtinov, Five lines, Twin lines, Close Carey, Narrow Bahtinov and Four lines.** See
 [Designs for the ends of the arms](#designs-for-the-ends-of-the-arms). These pictures show
 only the center of the pattern, which is not where these masks work best.
 ![](out/dark_lines.png)
+![](out/close_dark_lines.png)
+![](out/bold_dark_lines.png)
+![](out/four_dark_lines.png)
+![](out/vanishing_lines.png)
 ![](out/six_degree.png)
 ![](out/five_lines.png)
 ![](out/twin_lines.png)

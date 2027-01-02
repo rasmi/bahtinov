@@ -17,7 +17,9 @@ ALL = {
     "zipper": M.zipper, "zipper_cross": M.zipper_cross, "arc": M.arc, "scissors": lambda: M.scissors(3),
     "fork_cross": lambda: M.fork_cross(3), "triangle": M.triangle, "seagull": M.seagull,
     "chevron": M.chevron, "bead": M.bead, "trifork": M.trifork, "longfork": M.longfork,
-    "trifork_arcs": lambda: M.tripod(rho=400), "dark_lines": M.dark_lines, "six_degree": M.six_degree, "five_lines": M.five_lines,
+    "trifork_arcs": lambda: M.tripod(rho=400), "dark_lines": M.dark_lines, "close_dark_lines": M.close_dark_lines, "bold_dark_lines": M.bold_dark_lines,
+    "four_dark_lines": M.four_dark_lines, "vanishing_lines": M.vanishing_lines,
+    "six_degree": M.six_degree, "five_lines": M.five_lines,
     "twin_lines": M.twin_lines, "close_carey": M.close_carey, "narrow": M.narrow,
     "four_lines": M.four_lines, "ten_arms": lambda: M._wedges(10, 4, 2.55),
 }

@@ -2,7 +2,7 @@
 
     python experimental/field.py compare            the comparison picture
     python experimental/field.py web [NAME ..]     pictures for the web page
-    python experimental/field.py arms              out/arms.png, from those pictures
+    python experimental/field.py arms              pictures of the upper arm, from those pictures
 
 bench.py shows the first few hundred microns with the exposure set for the inner
 pattern, which is what decides focus. In the field you look at a bright star with
@@ -119,8 +119,8 @@ def web(names):
                 print(name, flush=True)
 
 
-def arms(names=("known_bahtinov", "dark_lines", "six_degree", "five_lines", "twin_lines"), steps=(-50, -20, 0, 20, 50)):
-    """out/arms.png: the upper arm, 60 to 460 pixels from the star, from web()."""
+def arms(names=("known_bahtinov", "dark_lines", "six_degree", "five_lines", "twin_lines"), steps=(-50, -20, 0, 20, 50), out="arms.png"):
+    """out/arms.png and out/dark_lines_variations.png: the upper arm, 60 to 460 pixels from the star, from web()."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -135,7 +135,7 @@ def arms(names=("known_bahtinov", "dark_lines", "six_degree", "five_lines", "twi
             a.set_title(f"{STRIPS[n][0]}, " + (f"{z:+d} µm" if z else "in focus"), color="w", fontsize=11)
             a.axis("off")
     fig.subplots_adjust(0.003, 0.003, 0.997, 0.98, 0.015, 0.06)
-    fig.savefig(HERE / "out" / "arms.png", dpi=110, facecolor="k")
+    fig.savefig(HERE / "out" / out, dpi=110, facecolor="k")
 
 
 if __name__ == "__main__":
@@ -143,5 +143,6 @@ if __name__ == "__main__":
         compare()
     elif sys.argv[1] == "arms":
         arms()
+        arms(("dark_lines", "close_dark_lines", "bold_dark_lines", "four_dark_lines", "vanishing_lines"), out="dark_lines_variations.png")
     else:
         web(sys.argv[2:])

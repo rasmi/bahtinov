@@ -292,19 +292,22 @@ def twin_lines(th=1.5, e=0.4, p=2.55):
     return close_carey(th, e, p)
 
 
-def _turning(side, tilt0, tilt1, p, hole, gap):
-    """Half a mask whose slots turn gradually: from +-tilt0 degrees at the middle to
-    +-tilt1 at the top and bottom. It draws a filled wedge of light, equally bright
-    at every angle, instead of a line."""
+def _turning(side, bands, p, hole, gap):
+    """Half a mask whose slots turn gradually, from the middle to the top and bottom,
+    through the angles in `bands`, in degrees: [(first, last), ..]. It draws filled wedges
+    of light, equally bright at every angle, instead of lines."""
     x0 = max(gap / 2, hole)
     ys = np.linspace(0, R, 2001)
     w = np.maximum(np.sqrt(np.maximum(R * R - ys ** 2, 0)) - x0, 0)
     area = np.concatenate([[0], np.cumsum(w[1:] + w[:-1])])
+    at = np.cumsum([0] + [abs(b - a) for a, b in bands])
     xc, sy, ay = side * (0.45 * R + x0 / 2), np.sign(Y), np.abs(Y)
     y0 = ay.copy()                                   # height of this slot at x = xc
     for _ in range(12):
-        a = tilt0 + (tilt1 - tilt0) * np.interp(y0, ys, area / area[-1])
-        y0 = ay - (X - xc) * np.tan(T(a))
+        u = np.interp(y0, ys, area / area[-1]) * at[-1]
+        tilt = np.select([u <= q for q in at[1:]],
+                         [a + np.sign(b - a) * (u - q) for (a, b), q in zip(bands, at)], bands[-1][1])
+        y0 = ay - (X - xc) * np.tan(T(tilt))
     return (side * X > x0) & (ay > gap / 2) & lines(y0, p)
 
 
@@ -313,7 +316,31 @@ def dark_lines(a=2.5, g=0.1, p=1.7, hole=8.0, gap=1.0):
     the right half draws a wedge on each side of it, `g` degrees away. In focus there are
     two equal dark lines between them. Out of focus the middle wedge slides sideways:
     one dark line closes and the other opens."""
-    return _turning(-1, a - g / 2, 0.0, p, hole, gap) | _turning(1, a + g / 2, 2 * a, p, hole, gap)
+    return _turning(-1, [(a - g / 2, 0.0)], p, hole, gap) | _turning(1, [(a + g / 2, 2 * a)], p, hole, gap)
+
+
+def close_dark_lines():
+    """Dark lines in a band half as wide: twice as bright, with the dark lines closer together."""
+    return dark_lines(1.25, 0.15)
+
+
+def bold_dark_lines():
+    """Dark lines with wider gaps, which are easy to see in focus too."""
+    return dark_lines(1.7, 0.4)
+
+
+def vanishing_lines():
+    """Dark lines whose wedges overlap slightly, so that the light is even in focus. Out of
+    focus there is a dark line on one side and a bright line on the other."""
+    return dark_lines(1.25, -0.03)
+
+
+def four_dark_lines(a=1.0, g=0.1, p=1.7, hole=8.0, gap=1.0):
+    """Five wedges, from the left and right half in turn, with four dark lines between them.
+    Out of focus the first and third get darker and the second and fourth close, or the reverse."""
+    h = g / 2
+    return (_turning(-1, [(0.0, a - h), (3 * a + h, 4 * a)], p, hole, gap)
+            | _turning(1, [(a + h, 3 * a - h)], p, hole, gap))
 
 
 def six_degree(th=6.0, p=1.7, hole=12.0):
